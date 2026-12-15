@@ -1538,10 +1538,12 @@ let detto = null;
 function detta(id, btn){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (detto){ detto.fermato = true; detto.r.stop(); return; }
-  const t = document.getElementById(id); if (!SR || !t) return;
+  if (!SR || !document.getElementById(id)) return;
+  // il foglio può essere ridisegnato mentre si parla (salvataggio automatico): si cerca sempre quello attuale
+  const T = () => document.getElementById(id) || { value:"", dispatchEvent(){} };
   const testo = btn.textContent;
-  const stato = detto = { fermato:false, base:t.value.replace(/\s*$/, ""), r:null };
-  const fine = () => { if (detto === stato) detto = null; btn.textContent = testo; btn.classList.remove("arm"); t.dispatchEvent(new Event("input")); t.dispatchEvent(new Event("blur")); };
+  const stato = detto = { fermato:false, base:T().value.replace(/\s*$/, ""), r:null };
+  const fine = () => { if (detto === stato) detto = null; btn.textContent = testo; btn.classList.remove("arm"); T().dispatchEvent(new Event("input")); T().dispatchEvent(new Event("blur")); };
   const avvia = () => {
     const r = stato.r = new SR(); r.lang = "it-IT"; r.continuous = IOS; r.interimResults = true; r.maxAlternatives = 1;
     let parziale = "";
@@ -1549,21 +1551,21 @@ function detta(id, btn){
       let def = "", prov = "";
       for (let i = 0; i < ev.results.length; i++) (ev.results[i].isFinal ? (def += ev.results[i][0].transcript) : (prov += ev.results[i][0].transcript));
       parziale = (def + " " + prov).replace(/\s+/g, " ").trim();
-      if (parziale) t.value = (stato.base ? stato.base + " " : "") + parziale;
+      if (parziale) T().value = (stato.base ? stato.base + " " : "") + parziale;
     };
     r.onerror = e => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed"){ stato.fermato = true; toast("Il browser non permette la dettatura qui: usa il tasto 🎤 della tastiera dell'iPhone, funziona ovunque."); }
       else if (e.error === "network"){ stato.fermato = true; toast("Dettatura non disponibile senza connessione."); }
     };
     r.onend = () => {
-      if (parziale){ stato.base = (stato.base ? stato.base + " " : "") + parziale; t.value = stato.base; t.dispatchEvent(new Event("input")); }
+      if (parziale){ stato.base = (stato.base ? stato.base + " " : "") + parziale; T().value = stato.base; T().dispatchEvent(new Event("input")); }
       // su iPhone ogni ripartenza farebbe richiedere di nuovo il microfono: una sola sessione per tocco
       if (!IOS && !stato.fermato && detto === stato){ try { avvia(); return; } catch(e){} }
       fine();
     };
     r.start();
   };
-  try { avvia(); btn.textContent = "■ Ferma la dettatura"; btn.classList.add("arm"); t.focus(); }
+  try { avvia(); btn.textContent = "■ Ferma la dettatura"; btn.classList.add("arm"); }
   catch(e){ detto = null; toast("Dettatura non disponibile: usa il tasto 🎤 della tastiera."); }
 }
 let regi = null;
