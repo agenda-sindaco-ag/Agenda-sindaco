@@ -258,9 +258,14 @@ const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new 
 
   // ---------------- utente e ruoli
   async function caricaMembri(){
-    const { data, error } = await SBX.cl.from("membri").select("email,user_id,nome,ruolo").order("nome");
+    const { data, error } = await SBX.cl.rpc("nomi_membri");
     if (error) throw errore(error);
-    SBX.membri = data; return data;
+    SBX.membri = data || [];
+    if (["proprietario", "amministratore"].includes(SBX.ruolo)){
+      const g = await SBX.cl.rpc("elenco_membri");
+      SBX.gestione = g.error ? [] : (g.data || []);
+    }
+    return SBX.membri;
   }
   const user = {
     id: async () => SBX.sess ? SBX.sess.user.id : null,
@@ -270,7 +275,7 @@ const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new 
     async profiles(ids){
       if (!SBX.membri) await caricaMembri().catch(() => {});
       const out = {};
-      for (const id of ids){ const m = (SBX.membri || []).find(x => x.user_id === id); if (m) out[id] = { name: m.nome || m.email }; }
+      for (const id of ids){ const m = (SBX.membri || []).find(x => x.user_id === id); if (m) out[id] = { name: m.nome || "Membro" }; }
       return out;
     }
   };
@@ -343,6 +348,7 @@ const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new 
     const { data, error } = await SBX.cl.rpc("entra", { p_nome: null });
     if (error){ mostraLogin("Non riesco a verificare il tuo accesso: riprova tra poco."); return; }
     SBX.ruolo = data;
+    if (data){ const r = await SBX.cl.from("membri").select("id").eq("user_id", sess.user.id).maybeSingle(); SBX.mioId = r.data ? r.data.id : null; }
     if (!data){
       mostraLogin(`La tua email (${esc0(sess.user.email)}) non è tra i membri dell'agenda. Chiedi alla segreteria di aggiungerti, poi ricarica la pagina.`);
       const b = box().querySelector("form"); if (b) b.insertAdjacentHTML("afterend", `<button class="btn sec" id="lg_esci" style="margin-top:10px">Esci</button>`);
@@ -459,7 +465,7 @@ function vista(){ const h = location.hash.replace("#",""); return ["agenda","mia
     S.collab = !S.admin && w === true;
     S.staff = S.admin || S.collab;
   }
-  $("#ruolo").textContent = { proprietario:"Proprietario", amministratore:"Amministratore", collaboratore:"Collaboratore" }[SBX.ruolo] || "Lettore";
+  $("#ruolo").textContent = { proprietario:"Amministratore", amministratore:"Amministratore", collaboratore:"Collaboratore" }[SBX.ruolo] || "Lettore";
   document.querySelectorAll(".solostaff").forEach(e => e.classList.toggle("hidden", !S.staff));
   $("#navImp").classList.toggle("hidden", !S.owner);
 
@@ -1221,16 +1227,15 @@ function renderImpostazioni(m){
 }
 const RUOLI_M = [["amministratore","Amministratore – fa tutto, approva"],["collaboratore","Collaboratore – propone modifiche, sale, giunta"],["lettore","Lettore – vede, propone, commenta"]];
 function htmlMembri(){
-  const io = SBX.sess && SBX.sess.user.email.toLowerCase();
-  const l = SBX.membri || [];
+  const l = SBX.gestione || [];
   return `<div class="card"><h2>Membri e ruoli</h2>
+    <p class="hint">Solo le persone in questo elenco possono entrare. Dopo averle aggiunte, mandagli l'indirizzo dell'agenda: al primo ingresso scrivono la loro email, scelgono una password e premono «Primo accesso». Le email non sono visibili agli altri membri.</p>
     <p class="hint">«In agenda come» collega la persona al suo nome tra i Partecipanti: gli impegni dove compare quel nome finiscono nella sua «La mia agenda».</p>
-    <p class="hint">Solo le persone in questo elenco possono entrare. Dopo averle aggiunte, mandagli l'indirizzo dell'agenda: al primo ingresso scrivono la loro email, scelgono una password e premono «Primo accesso».</p>
-    ${l.map(m => `<div class="opz" style="flex-wrap:wrap"><span><b>${esc(m.nome || "—")}</b> <span class="hint">${esc(m.email)}${m.user_id ? "" : " · non è ancora entrato"}</span></span>
-      ${m.ruolo === "proprietario" || m.email === io ? `<span class="stato accettata">${esc(m.ruolo === "proprietario" ? "Proprietario" : (RUOLI_M.find(r => r[0] === m.ruolo) || [,""])[1].split(" –")[0])}${m.email === io ? " (tu)" : ""}</span>`
-        : `<select data-mruolo="${esc(m.email)}" style="width:auto;padding:4px 6px">${RUOLI_M.map(([k, t]) => `<option value="${k}" ${m.ruolo === k ? "selected" : ""}>${esc(t.split(" –")[0])}</option>`).join("")}</select>
-        <button class="mini x" data-az="delmembro" data-id="${esc(m.email)}">✕ Togli</button>`}
-      <select data-mlegame="${esc(m.email)}" style="width:auto;padding:4px 6px" title="Nome tra i Partecipanti" aria-label="Nome tra i Partecipanti"><option value="">In agenda come: —</option>${elencoPart().map(o => `<option value="${esc(o.id)}" ${(S.legami || {})[m.email] === o.id ? "selected" : ""}>In agenda come: ${esc(o.nome)}</option>`).join("")}</select></div>`).join("") || `<p class="hint">Nessun membro.</p>`}
+    ${l.map(m => `<div class="opz" style="flex-wrap:wrap"><span><b>${esc(m.nome || "—")}</b>${m.sono_io ? " (tu)" : ""} <span class="hint">${m.email ? esc(m.email) : ""}${m.entrato ? "" : " · non è ancora entrato"}</span></span>
+      ${m.sono_io ? `<span class="stato accettata">${esc((RUOLI_M.find(r => r[0] === m.ruolo) || [, "Amministratore"])[1].split(" –")[0])}</span>`
+        : `<select data-mruolo="${esc(m.id)}" style="width:auto;padding:4px 6px">${RUOLI_M.map(([k, t]) => `<option value="${k}" ${m.ruolo === k ? "selected" : ""}>${esc(t.split(" –")[0])}</option>`).join("")}</select>
+        <button class="mini x" data-az="delmembro" data-id="${esc(m.id)}">✕ Togli</button>`}
+      <select data-mlegame="${esc(m.id)}" style="width:auto;padding:4px 6px" title="Nome tra i Partecipanti" aria-label="Nome tra i Partecipanti"><option value="">In agenda come: —</option>${elencoPart().map(o => `<option value="${esc(o.id)}" ${(S.legami || {})[m.id] === o.id ? "selected" : ""}>In agenda come: ${esc(o.nome)}</option>`).join("")}</select></div>`).join("") || `<p class="hint">Nessun membro.</p>`}
     <h3 style="font-size:15px;margin:16px 0 0">Aggiungi una persona</h3>
     <div class="grid2"><div><label for="mb_email">Email</label><input type="text" id="mb_email" inputmode="email" autocomplete="off"></div>
       <div><label for="mb_nome">Nome da mostrare</label><input type="text" id="mb_nome" placeholder="es. Ass. Riccobene"></div></div>
@@ -1239,7 +1244,7 @@ function htmlMembri(){
 }
 document.addEventListener("change", async ev => {
   const x = ev.target.closest && ev.target.closest("[data-mruolo]"); if (!x || !S.owner) return;
-  const { error } = await SBX.cl.from("membri").update({ ruolo: x.value }).eq("email", x.dataset.mruolo);
+  const { error } = await SBX.cl.rpc("cambia_membro", { p_id: x.dataset.mruolo, p_ruolo: x.value });
   if (error) toast("Non riesco a cambiare il ruolo."); else { await SBX.caricaMembri(); toast("Ruolo aggiornato: vale dal prossimo ingresso della persona."); }
 });
 async function salvaConf(){
@@ -1278,8 +1283,7 @@ function renderCategorie(m){
 // a meno che la persona scelga una visibilità istituzionale (Giunta) o pubblica (tutti i membri).
 const mioId = id => id.startsWith(S.uid + "__");
 const mieiPers = () => S.pers.filter(p => mioId(p.id));
-const miaEmail = () => (SBX.sess && SBX.sess.user.email || "").toLowerCase();
-const miaOpz = () => (S.legami || {})[miaEmail()] || "";
+const miaOpz = () => (S.legami || {})[SBX.mioId] || "";
 const persDi = eid => mieiPers().find(p => p.eventoId === eid);
 function mieiImpegni(){
   const op = miaOpz();
@@ -2116,8 +2120,9 @@ document.addEventListener("click", async ev => {
         data.forEach(r => documenti[r.collezione + "/" + r.id] = r.dati);
         if (data.length < 1000) break; da += 1000;
       }
-      const membri = await SBX.caricaMembri();
-      const testo = JSON.stringify({ creato: iso(new Date()), artefatto: C().titolo, documenti, membri: membri.map(m => ({ email:m.email, nome:m.nome, ruolo:m.ruolo })) }, null, 1);
+      await SBX.caricaMembri();
+      const membri = (SBX.gestione || []).filter(m => m.email && !m.sono_io).map(m => ({ email:m.email, nome:m.nome, ruolo:m.ruolo }));
+      const testo = JSON.stringify({ creato: iso(new Date()), artefatto: C().titolo, documenti, membri }, null, 1);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([testo], { type:"application/json" }));
       a.download = "backup-agenda-" + iso(new Date()) + ".json"; document.body.append(a); a.click(); a.remove();
@@ -2141,9 +2146,8 @@ document.addEventListener("click", async ev => {
         info.textContent = `Importati ${Math.min(i + 200, righe.length)} di ${righe.length}…`;
       }
       if (Array.isArray(j.membri)){
-        const nuovi = j.membri.filter(m => m && m.email && !(SBX.membri || []).some(x => x.email === String(m.email).toLowerCase()))
-          .map(m => ({ email:String(m.email).toLowerCase(), nome:String(m.nome || ""), ruolo:["amministratore","collaboratore","lettore"].includes(m.ruolo) ? m.ruolo : "lettore" }));
-        if (nuovi.length) await SBX.cl.from("membri").insert(nuovi);
+        for (const m of j.membri.filter(m => m && m.email))
+          await SBX.cl.rpc("aggiungi_membro", { p_email:String(m.email), p_nome:String(m.nome || ""), p_ruolo:["amministratore","collaboratore","lettore"].includes(m.ruolo) ? m.ruolo : "lettore" });
       }
       toast(`Importazione completata: ${righe.length} documenti. Ricarico la pagina…`);
       setTimeout(() => location.reload(), 1500);
@@ -2154,14 +2158,14 @@ document.addEventListener("click", async ev => {
     const email = $("#mb_email").value.trim().toLowerCase(), nome = $("#mb_nome").value.trim().slice(0, 80), ruolo = $("#mb_ruolo").value;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("Scrivi un'email valida."); return; }
     b.disabled = true;
-    const { error } = await SBX.cl.from("membri").upsert({ email, nome, ruolo });
+    const { error } = await SBX.cl.rpc("aggiungi_membro", { p_email:email, p_nome:nome, p_ruolo:ruolo });
     b.disabled = false;
     if (error){ toast("Non riesco ad aggiungere il membro."); return; }
-    await SBX.caricaMembri(); toast(`${nome || email} aggiunto. Ora può entrare con «Primo accesso».`); render();
+    $("#mb_email").value = ""; $("#mb_nome").value = ""; await SBX.caricaMembri(); toast(`${nome || "Persona"} aggiunta. Ora può entrare con «Primo accesso».`); render();
   }
   else if (az === "delmembro" && S.owner){
     if (!conferma(b, "Togli l'accesso?")) return;
-    const { error } = await SBX.cl.from("membri").delete().eq("email", id);
+    const { error } = await SBX.cl.rpc("togli_membro", { p_id:id });
     if (error){ toast("Operazione non riuscita."); return; }
     await SBX.caricaMembri(); toast("Accesso tolto."); render();
   }

@@ -105,3 +105,110 @@ on conflict (id) do nothing;
 drop policy if exists loc_carica on storage.objects;
 create policy loc_carica on storage.objects for insert to authenticated
   with check (bucket_id = 'locandine' and public.mio_ruolo() is not null);
+-- Aggiornamento 1: «La mia agenda» (appuntamenti personali, appunti, documenti)
+-- Ogni voce ha una visibilità: privato (solo chi la scrive), istituzionale (Giunta e segreteria), pubblico (tutti i membri).
+-- Incollare nel SQL Editor e premere Run. Si può rilanciare senza danni.
+
+create or replace function public.puo_leggere(c text, i text, d jsonb) returns boolean
+language sql stable as $$
+  select case
+    when public.mio_ruolo() is null then false
+    when c in ('proposte','bozze') then public.e_staff() or (c = 'proposte' and i = auth.uid()::text)
+    when c = 'personale' then split_part(i, '__', 1) = auth.uid()::text
+      or (d ->> 'visibilita') = 'pubblico'
+      or ((d ->> 'visibilita') = 'istituzionale' and public.e_staff())
+    else true end
+$$;
+drop policy if exists doc_leggi on public.documenti;
+create policy doc_leggi on public.documenti for select to authenticated using (public.puo_leggere(collezione, id, dati));
+
+create or replace function public.puo_scrivere(c text, i text, d jsonb) returns boolean
+language sql stable as $$
+  select case
+    when public.mio_ruolo() is null then false
+    when c = 'personale' then split_part(i, '__', 1) = auth.uid()::text
+    when c in ('eventi','config') then public.e_admin()
+    when c in ('proposte','commenti','persone') then public.e_staff() or i = auth.uid()::text
+    when c = 'adesioni' then public.e_staff() or (d ->> 'uid') = auth.uid()::text
+    else public.e_staff() end
+$$;
+
+-- Documenti allegati: spazio privato, una cartella per persona
+insert into storage.buckets (id, name, public) values ('documenti', 'documenti', false)
+on conflict (id) do nothing;
+
+create or replace function public.documento_visibile(p text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.documenti d
+    where d.collezione = 'personale'
+      and d.dati -> 'allegati' @> jsonb_build_array(jsonb_build_object('path', p))
+      and ((d.dati ->> 'visibilita') = 'pubblico' or ((d.dati ->> 'visibilita') = 'istituzionale' and public.e_staff())))
+    and public.mio_ruolo() is not null
+$$;
+grant execute on function public.documento_visibile(text) to authenticated;
+
+drop policy if exists doc_mie_carica on storage.objects;
+drop policy if exists doc_mie_leggi on storage.objects;
+drop policy if exists doc_mie_elimina on storage.objects;
+create policy doc_mie_carica on storage.objects for insert to authenticated
+  with check (bucket_id = 'documenti' and (storage.foldername(name))[1] = auth.uid()::text and public.mio_ruolo() is not null);
+create policy doc_mie_leggi on storage.objects for select to authenticated
+  using (bucket_id = 'documenti' and ((storage.foldername(name))[1] = auth.uid()::text or public.documento_visibile(name)));
+create policy doc_mie_elimina on storage.objects for delete to authenticated
+  using (bucket_id = 'documenti' and (storage.foldername(name))[1] = auth.uid()::text);
+-- Aggiornamento 2: riservatezza dei membri (email e ruoli non visibili agli altri)
+alter table public.membri add column if not exists id uuid not null default gen_random_uuid();
+create unique index if not exists membri_id_idx on public.membri(id);
+
+drop policy if exists mem_leggi on public.membri;
+drop policy if exists mem_gestisci on public.membri;
+create policy mem_leggi on public.membri for select to authenticated
+  using (user_id = auth.uid() or public.mio_ruolo() = 'proprietario');
+create policy mem_gestisci on public.membri for all to authenticated
+  using (public.mio_ruolo() = 'proprietario') with check (public.mio_ruolo() = 'proprietario');
+
+create or replace function public.nomi_membri() returns table(user_id uuid, nome text)
+language sql stable security definer set search_path = public as $$
+  select m.user_id, m.nome from public.membri m where m.user_id is not null and public.mio_ruolo() is not null
+$$;
+
+create or replace function public.elenco_membri() returns table(id uuid, nome text, ruolo text, entrato boolean, email text, sono_io boolean)
+language sql stable security definer set search_path = public as $$
+  select m.id, m.nome,
+    case when m.ruolo = 'proprietario' then 'amministratore' else m.ruolo end,
+    m.user_id is not null,
+    case when public.mio_ruolo() = 'proprietario' or m.user_id = auth.uid() then m.email end,
+    coalesce(m.user_id = auth.uid(), false)
+  from public.membri m
+  where public.e_admin() and (m.ruolo <> 'proprietario' or m.user_id = auth.uid())
+  order by m.nome
+$$;
+
+create or replace function public.aggiungi_membro(p_email text, p_nome text, p_ruolo text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.e_admin() then raise exception 'non autorizzato' using errcode = '42501'; end if;
+  if p_ruolo not in ('amministratore','collaboratore','lettore') then raise exception 'ruolo non valido'; end if;
+  insert into public.membri(email, nome, ruolo) values (lower(trim(p_email)), coalesce(trim(p_nome), ''), p_ruolo)
+  on conflict (email) do update
+    set nome = case when excluded.nome <> '' then excluded.nome else membri.nome end,
+        ruolo = case when membri.ruolo = 'proprietario' then membri.ruolo else excluded.ruolo end;
+end $$;
+
+create or replace function public.cambia_membro(p_id uuid, p_ruolo text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.e_admin() then raise exception 'non autorizzato' using errcode = '42501'; end if;
+  if p_ruolo not in ('amministratore','collaboratore','lettore') then raise exception 'ruolo non valido'; end if;
+  update public.membri set ruolo = p_ruolo where id = p_id and ruolo <> 'proprietario' and user_id is distinct from auth.uid();
+end $$;
+
+create or replace function public.togli_membro(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.e_admin() then raise exception 'non autorizzato' using errcode = '42501'; end if;
+  delete from public.membri where id = p_id and ruolo <> 'proprietario' and user_id is distinct from auth.uid();
+end $$;
+
+grant execute on function public.nomi_membri(), public.elenco_membri(), public.aggiungi_membro(text, text, text),
+  public.cambia_membro(uuid, text), public.togli_membro(uuid) to authenticated;
