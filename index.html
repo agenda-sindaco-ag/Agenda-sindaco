@@ -8,7 +8,7 @@
 :root{--acc:#7a1f2b;--acc2:#9c2b3a;--oro:#b8892d;--bg:#f5f3ef;--card:#fff;--tx:#1f1d1b;--mut:#6d6862;--line:#e3ded6;--ok:#2f6b3a;--err:#a32020}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1a19;--card:#262422;--tx:#f0ece6;--mut:#a9a39b;--line:#3a3734}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 a{color:var(--acc)}
 @media (prefers-color-scheme:dark){a{color:#e8a0a9}}
 .wrap{max-width:960px;margin:0 auto;padding:0 16px}
@@ -135,7 +135,7 @@ pre.wa{white-space:pre-wrap;background:#e7f7dc;color:#1f1d1b;border:1px solid #c
 .dmese{font:16px/1.3 Georgia,serif;text-transform:capitalize}
 .dinfo{font-size:12px;color:var(--mut);margin-top:2px}
 .driga{display:grid;grid-template-columns:56px minmax(0,1fr);border-bottom:1px solid var(--rule);min-height:46px}
-.dora{font:600 13px Georgia,serif;color:var(--mut);text-align:right;padding:6px 10px 0 0}
+.dora{font:600 15px Georgia,serif;color:var(--mut);text-align:right;padding:6px 10px 0 0}
 .dtutto .dora{font-size:10.5px;line-height:1.2}
 .driga>div{padding:3px 0 3px 12px;display:flex;flex-direction:column;gap:4px}
 .dvuoto{flex:1;min-height:38px;background:none;border:0;cursor:pointer;width:100%}
@@ -143,18 +143,18 @@ pre.wa{white-space:pre-wrap;background:#e7f7dc;color:#1f1d1b;border:1px solid #c
 .dv{display:flex;gap:8px;align-items:flex-start;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);border-radius:0 8px 8px 0;padding:6px 8px}
 .dv input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--c)}
 .dvb{flex:1;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:1px}
-.dvt{font-weight:700;font-size:15px}.dvt.fatto{text-decoration:line-through;opacity:.6}
-.dvl{font-size:13px;color:var(--mut)}
-.dva{white-space:pre-wrap;font:19px/1.3 "Caveat","Segoe Print","Bradley Hand",cursive;color:#1f3f7a}
+.dvt{font-weight:700;font-size:18px}.dvt.fatto{text-decoration:line-through;opacity:.6}
+.dvl{font-size:15px;color:var(--mut)}
+.dva{white-space:pre-wrap;font:23px/1.35 "Kalam","Segoe Print","Bradley Hand",cursive;color:#1f3f7a}
 :root[data-theme=dark] .dva{color:#9cc0f0}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dva{color:#9cc0f0}}
-.dvm{font-size:11.5px;color:var(--c);font-weight:700}
+.dvm{font-size:13px;color:var(--c);font-weight:700}
 .dnote{padding:14px 0 0 70px}
 .dlab{font:italic 600 16px Georgia,serif}
-.penna{white-space:pre-wrap;font:20px/1.35 "Caveat","Segoe Print","Bradley Hand",cursive;color:#1f3f7a;margin-top:4px}
+.penna{white-space:pre-wrap;font:24px/1.4 "Kalam","Segoe Print","Bradley Hand",cursive;color:#1f3f7a;margin-top:4px}
 :root[data-theme=dark] .penna{color:#9cc0f0}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .penna{color:#9cc0f0}}
-textarea.righe,.dnote textarea{border:0;border-radius:0;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);line-height:32px;min-height:192px;padding:0 4px;font:21px/32px "Caveat","Segoe Print","Bradley Hand",cursive;color:#1f3f7a;resize:vertical}
+textarea.righe,.dnote textarea{border:0;border-radius:0;background:repeating-linear-gradient(transparent 0 41px,var(--rule) 41px 42px);line-height:42px;min-height:252px;padding:0 4px;font:25px/42px "Kalam","Segoe Print","Bradley Hand",cursive;color:#1f3f7a;resize:vertical}
 :root[data-theme=dark] .dnote textarea,:root[data-theme=dark] textarea.righe{color:#9cc0f0}
 textarea.righe{--rule:#dfe7ef;border:1px solid var(--line);border-radius:6px;padding:0 8px;background-color:#fffdf6}
 :root[data-theme=dark] textarea.righe{background-color:#2b2824;--rule:#3b3a38}
@@ -165,7 +165,7 @@ textarea.righe{--rule:#dfe7ef;border:1px solid var(--line);border-radius:6px;pad
 .dsgt b{font-style:normal;font-size:20px;color:var(--acc)}
 @media(max-width:600px){.carta::before{left:44px}.driga{grid-template-columns:44px minmax(0,1fr)}.dora{padding-right:6px}.dtesta,.dnote,.dsg{padding-left:56px}.dnum{font-size:46px}}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
 </head>
 <body>
 <header class="top"><div class="wrap bar">
@@ -182,6 +182,7 @@ textarea.righe{--rule:#dfe7ef;border:1px solid var(--line);border-radius:6px;pad
     <a href="#giunta" data-v="giunta" class="solostaff hidden">Giunta <span class="badge hidden" id="ngiunta"></span></a>
     <button id="fxoff" class="fxoff hidden" data-az="fxoff" type="button">✨</button>
     <a href="#impostazioni" data-v="impostazioni" class="hidden" id="navImp" title="Impostazioni" aria-label="Impostazioni" style="font-size:19px;line-height:1">⚙</a>
+    <button class="fxoff" data-az="testo" type="button" title="Grandezza del testo" aria-label="Grandezza del testo" style="font-weight:700">Aa</button>
     <a href="#" data-az="esci" title="Esci" aria-label="Esci">Esci</a>
   </nav>
 </div></header>
@@ -1332,6 +1333,8 @@ function renderCategorie(m){
       <button class="btn" data-az="addcat">+ Aggiungi categoria</button></div></div>`;
 }
 
+function grandezzaTesto(){ let z = 1; try { z = +(localStorage.getItem("agenda_testo") || 1) || 1; } catch(e){} document.body.style.zoom = z === 1 ? "" : z; }
+grandezzaTesto();
 // ---------------------------------------------------------------- vista (anteprima per ruolo, solo per la proprietaria)
 const NOMI_VISTA = { amministratore:"Amministratore", collaboratore:"Collaboratore", lettore:"Lettore" };
 function applicaVista(r){
@@ -2145,6 +2148,8 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-az]"); if (!b) return;
   const az = b.dataset.az, id = b.dataset.id, c = b.dataset.c;
   if (await clickMia(az, b, id)) return;
+  if (az === "testo"){ const l = [1, 1.15, 1.3], i = (l.indexOf(+(localStorage.getItem("agenda_testo") || 1)) + 1) % l.length;
+    try { localStorage.setItem("agenda_testo", l[i]); } catch(e){} grandezzaTesto(); toast(["Testo normale", "Testo grande", "Testo molto grande"][i]); return; }
   if (az === "vista"){
     if (!b.dataset.r && SBX.vista){ location.hash = "#impostazioni"; location.reload(); return; } // esce dalla prova: si ricaricano i dati veri
     applicaVista(b.dataset.r || null); location.hash = "#agenda"; render(); window.scrollTo(0, 0); toast("Modalità prova: prova pure tutto, niente viene salvato."); return; }
