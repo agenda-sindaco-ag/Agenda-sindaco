@@ -159,6 +159,21 @@ textarea.righe,.dnote textarea{border:0;border-radius:0;background:repeating-lin
 textarea.righe{--rule:#dfe7ef;border:1px solid var(--line);border-radius:6px;padding:0 8px;background-color:#fffdf6}
 :root[data-theme=dark] textarea.righe{background-color:#2b2824;--rule:#3b3a38}
 .dsett{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.dsett.tre{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+body.stampato .penna,body.stampato .dva,body.stampato textarea.righe,body.stampato .dnote textarea{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;color:inherit}
+body.stampato .dva{font-size:16px}
+.daspetto{margin:0 0 10px;font-size:14px}.daspetto summary{cursor:pointer;color:var(--mut);font-weight:600}
+.carta.f-quadretti{background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:22px 22px}
+.carta.f-quadretti .driga,.carta.f-quadretti .dsg,.carta.f-bianco .driga,.carta.f-bianco .dsg{border-bottom-color:transparent}
+.carta.f-quadretti .driga{border-top:1px solid color-mix(in srgb,var(--rule) 60%,var(--margin))}
+.carta.f-quadretti .dnote textarea{background:transparent;line-height:44px;background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:22px 22px}
+.carta.f-bianco .dnote textarea{background:transparent}
+.carta.f-bianco .dtesta{border-bottom-color:transparent}
+.carta.moderno{--paper:var(--card);--margin:transparent;color:var(--tx);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.carta.moderno::before{display:none}
+.carta.moderno .dnum,.carta.moderno .dgs,.carta.moderno .dmese,.carta.moderno .dora,.carta.moderno .dlab,.carta.moderno .dsgt{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal}
+.carta.moderno .dnum{font-weight:800}.carta.moderno .dgs{font-weight:700}
+.carta.moderno .dv{border-radius:10px;border-left-width:6px}
 .dsg{border-bottom:1px solid var(--rule);padding:6px 0 8px 70px;min-height:86px;display:flex;flex-direction:column;gap:4px}
 .dsg.oggi .dsgt b{background:var(--acc);color:#fff;border-radius:50%;padding:0 6px}
 .dsgt{background:none;border:0;padding:0;text-align:left;font:italic 16px Georgia,serif;color:inherit;cursor:pointer;text-transform:capitalize}
@@ -637,6 +652,7 @@ function render(){
   if (focusId){ const x = document.getElementById(focusId); if (x){ x.focus(); if (x.tagName === "TEXTAREA") x.setSelectionRange(x.value.length, x.value.length); } }
   riempiNomi();
   firmaDocs();
+  if (S.uid) document.body.classList.toggle("stampato", miaPref().scrittura === "stampato");
 }
 function disegna(m, v){
   if (S.errore && !S.caricato){ m.innerHTML = `<div class="card vuoto">${esc(S.errore)}</div>`; return; }
@@ -1403,7 +1419,8 @@ function htmlPersCondivisi(giorno){
 }
 function renderMia(m){
   const oggi = iso(new Date());
-  const g = S.miaGiorno || oggi, sett = S.miaModo === "settimana";
+  const pr = miaPref(), g = S.miaGiorno || oggi, sett = pr.modo !== "giorno", passo = { giorno:1, tre:3, settimana:7 }[pr.modo];
+  const cls = `carta ${pr.stile} f-${pr.carta}`;
   const tutti = mieiImpegni();
   const delGiorno = d => tutti.filter(x => x.data === d).sort((a, b) => (a.ora || "").localeCompare(b.ora || ""));
   const dg = daIso(g);
@@ -1421,9 +1438,9 @@ function renderMia(m){
         <span class="dvm">${x.k === "mio" ? VIS[visDi(p)][0] : "Agenda" + (x.p && visDi(p) !== "privato" ? " · " + VIS[visDi(p)][0] : "")}${(p.allegati || []).length ? ` · 📎 ${p.allegati.length}` : ""}</span>
       </button></div>`; };
   const nav = `<div class="dnav">
-    <button class="btn sec pic" data-az="miagiorno" data-g="${piuGiorni(g, sett ? -7 : -1)}" aria-label="Precedente">◀</button>
-    <div class="tabs" style="margin:0"><button data-az="miamodo" data-f="giorno" class="${sett ? "" : "sel"}">Giorno</button><button data-az="miamodo" data-f="settimana" class="${sett ? "sel" : ""}">Settimana</button></div>
-    <button class="btn sec pic" data-az="miagiorno" data-g="${piuGiorni(g, sett ? 7 : 1)}" aria-label="Successivo">▶</button>
+    <button class="btn sec pic" data-az="miagiorno" data-g="${piuGiorni(g, -passo)}" aria-label="Precedente">◀</button>
+    <div class="tabs" style="margin:0">${[["giorno","Giorno"],["tre","3 giorni"],["settimana","Settimana"]].map(([k, n]) => `<button data-az="miapref" data-k="modo" data-v="${k}" class="${pr.modo === k ? "sel" : ""}">${n}</button>`).join("")}</div>
+    <button class="btn sec pic" data-az="miagiorno" data-g="${piuGiorni(g, passo)}" aria-label="Successivo">▶</button>
     <span class="sp"></span>${g !== oggi ? `<button class="btn sec pic" data-az="miagiorno" data-g="${oggi}">Oggi</button>` : ""}
     <button class="btn pic" data-az="mianuovo" data-g="${g}">+ Nuovo</button></div>`;
   let pagina;
@@ -1432,7 +1449,7 @@ function renderMia(m){
     const ore = [...Array(16)].map((_, i) => i + 7);
     const fascia = h => l.filter(x => x.ora && (h === 7 ? +x.ora.slice(0, 2) <= 7 : h === 22 ? +x.ora.slice(0, 2) >= 22 : +x.ora.slice(0, 2) === h));
     const nota = mieiPers().find(p => p.id === S.uid + "__g__" + g);
-    pagina = `<div class="carta">
+    pagina = `<div class="${cls}">
       <div class="dtesta"><div class="dnum">${dg.getDate()}</div>
         <div><div class="dgs">${GIORNI[dg.getDay()]}</div><div class="dmese">${MESI[dg.getMonth()]} ${dg.getFullYear()}</div>
         <div class="dinfo">settimana ${nSett} · giorno ${nGiorno} di ${tot}</div></div></div>
@@ -1446,21 +1463,28 @@ function renderMia(m){
         <div class="hint">Si salvano da sole e restano private.</div></div>
     </div>`;
   } else {
-    const lun = lunedi(g), giorni = [...Array(7)].map((_, i) => piuGiorni(lun, i)), fine = daIso(giorni[6]);
+    const lun = pr.modo === "settimana" ? lunedi(g) : g, giorni = [...Array(passo)].map((_, i) => piuGiorni(lun, i)), fine = daIso(giorni[passo - 1]);
     const dl = daIso(lun);
-    pagina = `<div class="carta">
-      <div class="dtesta"><div><div class="dgs">settimana ${nSett}</div>
+    pagina = `<div class="${cls}">
+      <div class="dtesta"><div><div class="dgs">${pr.modo === "settimana" ? "settimana " + nSett : "tre giorni"}</div>
         <div class="dmese">${dl.getDate()} ${dl.getMonth() !== fine.getMonth() ? MESI[dl.getMonth()] + " " : ""}– ${fine.getDate()} ${MESI[fine.getMonth()]} ${fine.getFullYear()}</div></div></div>
-      <div class="dsett">${giorni.map(d => { const x = daIso(d), l = delGiorno(d);
+      <div class="dsett ${pr.modo === "tre" ? "tre" : ""}">${giorni.map(d => { const x = daIso(d), l = delGiorno(d);
         return `<div class="dsg ${d === oggi ? "oggi" : ""}"><button class="dsgt" data-az="miavai" data-g="${d}"><b>${x.getDate()}</b> ${GIORNI[x.getDay()]}</button>
           ${l.map(voce).join("") || `<button class="dvuoto" data-az="mianuovo" data-g="${d}" aria-label="Nuovo il ${x.getDate()}"></button>`}</div>`; }).join("")}</div>
     </div>`;
   }
   m.innerHTML = `<div class="row" style="margin-bottom:8px"><h1>La mia agenda</h1><span class="sp"></span>
     <span class="dleg">${Object.values(VIS).map(([n, chi, c]) => `<span title="${esc(n)}: ${esc(chi)}"><i style="background:${c}"></i>${esc(n)}</span>`).join("")}<span title="Impegno dell'agenda"><i style="background:var(--acc)"></i>Agenda</span></span></div>
-    ${nav}${pagina}
+    ${nav}
+    <details class="daspetto" ${S._aspetto ? "open" : ""}><summary>🎨 Aspetto dell'agenda</summary><div class="row" style="gap:14px;margin-top:8px">
+      <div><div class="hint">Stile</div><div class="tabs" style="margin:4px 0 0">${[["retro","Retrò"],["moderno","Moderno"]].map(([k, n]) => `<button data-az="miapref" data-k="stile" data-v="${k}" class="${pr.stile === k ? "sel" : ""}">${n}</button>`).join("")}</div></div>
+      <div><div class="hint">Scrittura degli appunti</div><div class="tabs" style="margin:4px 0 0">${[["penna","A penna"],["stampato","Stampato"]].map(([k, n]) => `<button data-az="miapref" data-k="scrittura" data-v="${k}" class="${pr.scrittura === k ? "sel" : ""}">${n}</button>`).join("")}</div></div>
+      <div><div class="hint">Foglio</div><div class="tabs" style="margin:4px 0 0">${[["righe","Righe"],["quadretti","Quadretti"],["bianco","Bianco"]].map(([k, n]) => `<button data-az="miapref" data-k="carta" data-v="${k}" class="${pr.carta === k ? "sel" : ""}">${n}</button>`).join("")}</div></div>
+    </div><p class="hint" style="margin:6px 0 0">Le scelte valgono solo per te, su tutti i tuoi dispositivi.</p></details>
+    ${pagina}
     <details class="hint" style="margin-top:10px"><summary>Come funziona</summary>
       Qui trovi gli impegni a cui hai detto «Vado io»${miaOpz() ? ` e quelli in cui compari come «${esc(nomeOpz(miaOpz()))}»` : ""}, più i tuoi appuntamenti personali. Tocca una riga vuota per aggiungere un appuntamento a quell'ora, tocca un impegno per spuntarlo, scrivere o dettare appunti e allegare documenti. Ogni voce è privata finché non scegli Istituzionale (Giunta e segreteria) o Pubblico (tutti i membri).</details>`;
+  const da = m.querySelector(".daspetto"); if (da) da.ontoggle = () => { S._aspetto = da.open; };
   const t = $("#dnota");
   if (t){
     let tm; const salva = () => { clearTimeout(tm); const id = S.uid + "__g__" + t.dataset.giorno, v = t.value.trim().slice(0, 20000);
@@ -1470,6 +1494,12 @@ function renderMia(m){
     t.oninput = () => { clearTimeout(tm); tm = setTimeout(salva, 1500); };
     t.onblur = salva;
   }
+}
+const PREF_DEF = { modo:"giorno", stile:"retro", carta:"righe", scrittura:"penna" };
+function miaPref(){ const p = mieiPers().find(x => x.id === S.uid + "__pref") || {}; return Object.assign({}, PREF_DEF, S._prefLocale || {}, p, S._prefLocale || {}); }
+function salvaPref(cambio){
+  const nuova = Object.assign(miaPref(), cambio); S._prefLocale = Object.assign(S._prefLocale || {}, cambio); render();
+  salvaPers(S.uid + "__pref", { tipo:"pref", modo:nuova.modo, stile:nuova.stile, carta:nuova.carta, scrittura:nuova.scrittura, visibilita:"privato" }).catch(() => {});
 }
 function datiMia(k, id){
   if (k === "ev"){ const p = persDi(id); return { docId: p ? p.id : S.uid + "__ev__" + id, p: p || { eventoId:id }, ev: S.eventi.find(e => e.id === id) }; }
@@ -1611,8 +1641,8 @@ async function clickMia(az, b, id){
   if (az === "miaper"){ S.miaPer = b.dataset.f; render(); }
   else if (az === "mianuovo"){ S._miaPre = { g:b.dataset.g, o:b.dataset.o }; apriMia("nuovo"); }
   else if (az === "miagiorno"){ S.miaGiorno = b.dataset.g; render(); }
-  else if (az === "miamodo"){ S.miaModo = b.dataset.f; render(); }
-  else if (az === "miavai"){ S.miaGiorno = b.dataset.g; S.miaModo = "giorno"; render(); window.scrollTo(0, 0); }
+  else if (az === "miapref") salvaPref({ [b.dataset.k]: b.dataset.v });
+  else if (az === "miavai"){ S.miaGiorno = b.dataset.g; salvaPref({ modo:"giorno" }); window.scrollTo(0, 0); }
   else if (az === "miaapri") apriMia(b.dataset.k, id);
   else if (az === "miachiudi"){ if (detto){ detto.fermato = true; detto.r.stop(); } if (regi) regi.stop(); chiudiForm(); Mia = null; }
   else if (az === "miasalva" && Mia) await salvaMia(b);
