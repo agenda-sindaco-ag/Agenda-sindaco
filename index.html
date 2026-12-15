@@ -1533,6 +1533,7 @@ async function caricaDoc(files){
 }
 // Dettatura: il testo si ricostruisce ogni volta da tutti i risultati (niente parole doppie su iPhone),
 // si vede mentre si parla e, se il riconoscimento si interrompe da solo, riparte finché non si preme «Ferma».
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let detto = null;
 function detta(id, btn){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1542,7 +1543,7 @@ function detta(id, btn){
   const stato = detto = { fermato:false, base:t.value.replace(/\s*$/, ""), r:null };
   const fine = () => { if (detto === stato) detto = null; btn.textContent = testo; btn.classList.remove("arm"); t.dispatchEvent(new Event("input")); t.dispatchEvent(new Event("blur")); };
   const avvia = () => {
-    const r = stato.r = new SR(); r.lang = "it-IT"; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+    const r = stato.r = new SR(); r.lang = "it-IT"; r.continuous = IOS; r.interimResults = true; r.maxAlternatives = 1;
     let parziale = "";
     r.onresult = ev => {
       let def = "", prov = "";
@@ -1556,7 +1557,8 @@ function detta(id, btn){
     };
     r.onend = () => {
       if (parziale){ stato.base = (stato.base ? stato.base + " " : "") + parziale; t.value = stato.base; t.dispatchEvent(new Event("input")); }
-      if (!stato.fermato && detto === stato){ try { avvia(); return; } catch(e){} }
+      // su iPhone ogni ripartenza farebbe richiedere di nuovo il microfono: una sola sessione per tocco
+      if (!IOS && !stato.fermato && detto === stato){ try { avvia(); return; } catch(e){} }
       fine();
     };
     r.start();
