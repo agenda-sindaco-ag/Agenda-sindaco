@@ -198,7 +198,7 @@ textarea.righe{--rule:#dfe7ef;border:1px solid var(--line);border-radius:6px;pad
 "use strict";
 const SB_URL = "https://kefvihvobzzkrkgjyivt.supabase.co";
 const SB_KEY = "sb_publishable_6Cdx7RkNDeZOBoPbKUJNsg_A4fWb_sZ";
-const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new Map(), asc: new Set(), recenti: new Map(), canale: null, membri: null };
+const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new Map(), asc: new Set(), recenti: new Map(), canale: null, membri: null, vista: null, provaBlob: new Map() };
 
 (function(){
   SBX.cl = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
@@ -262,6 +262,8 @@ const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new 
   }
   async function scrivi(c, id, dati){
     SBX.recenti.set(c + "/" + id, Date.now());
+    // modalità prova (Vista): le modifiche restano solo in questa pagina e spariscono all'uscita
+    if (SBX.vista){ mappa(c).set(id, dati); avvisa(c, id, true); return; }
     const { error } = await SBX.cl.from("documenti").upsert({ collezione: c, id, dati, aggiornato: new Date().toISOString() });
     if (error) throw errore(error);
     mappa(c).set(id, dati); avvisa(c, id, true);
@@ -271,6 +273,7 @@ const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new 
     return {
       id,
       async get(){
+        if (SBX.vista && SBX.carichi.has(c)) return istantanea(id, mappa(c).get(id));
         const { data, error } = await SBX.cl.from("documenti").select("dati").eq("collezione", c).eq("id", id).maybeSingle();
         if (error) throw errore(error);
         return istantanea(id, data ? data.dati : null);
@@ -282,6 +285,7 @@ const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new 
       },
       async delete(){
         SBX.recenti.set(path, Date.now());
+        if (SBX.vista){ mappa(c).delete(id); avvisa(c, id, true); return; }
         const { error } = await SBX.cl.from("documenti").delete().eq("collezione", c).eq("id", id);
         if (error) throw errore(error);
         mappa(c).delete(id); avvisa(c, id, true);
@@ -330,6 +334,7 @@ const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new 
       const tipo = (opt && opt.type) || file.type;
       const est = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
       const nome = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "." + est;
+      if (SBX.vista){ SBX.provaBlob.set("prova_" + nome, URL.createObjectURL(file)); return { id: "prova_" + nome, contentType: tipo }; }
       const { error } = await SBX.cl.storage.from("locandine").upload(nome, file, { contentType: tipo, upsert: false });
       if (error) throw errore(error);
       return { id: nome, contentType: tipo };
@@ -436,7 +441,7 @@ const dataLunga = s => { if(!s) return ""; const d = daIso(s); return `${GIORNI[
 const oraPunto = o => o ? o.replace(":", ".") : "";
 const nuovoId = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const quando = ts => { if(!ts) return ""; const d = new Date(ts); return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
-const blob = id => SB_URL + "/storage/v1/object/public/locandine/" + encodeURIComponent(id);
+const blob = id => SBX.provaBlob.get(id) || SB_URL + "/storage/v1/object/public/locandine/" + encodeURIComponent(id);
 let toastT;
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add("hidden"),6000); }
 
@@ -625,7 +630,7 @@ function render(){
   if (S.propSospesa) m.insertAdjacentHTML("afterbegin", htmlPropBox());
   if (S.pending.length && !S.staff) m.insertAdjacentHTML("afterbegin", htmlPending());
   if (SBX.vista) m.insertAdjacentHTML("afterbegin", `<div class="avviso" style="border-color:#7a4fa3;background:color-mix(in srgb,var(--card) 88%,#7a4fa3)"><div class="row">
-    <span style="flex:1">👁 Stai vedendo l'agenda come la vede un <b>${esc(NOMI_VISTA[SBX.vista])}</b>. Questa anteprima la vedi solo tu; quello che fai vale comunque con il tuo account.</span>
+    <span style="flex:1">👁 <b>Modalità prova</b> · vedi l'agenda come un <b>${esc(NOMI_VISTA[SBX.vista])}</b>. Prova pure tutto: impegni, «Vado io», appunti, dettatura, vocali, allegati. Niente viene salvato e nessuno lo vede; quando torni alla tua vista sparisce tutto.</span>
     <button class="btn pic" data-az="vista" data-r="">Torna alla tua vista</button></div></div>`);
   for (const [k, val] of Object.entries(salvati)){ const x = document.getElementById(k); if (x && !x.value) x.value = val; }
   if (focusId){ const x = document.getElementById(focusId); if (x){ x.focus(); if (x.tagName === "TEXTAREA") x.setSelectionRange(x.value.length, x.value.length); } }
@@ -1259,9 +1264,9 @@ function renderImpostazioni(m){
     <div class="row" style="margin-top:12px"><button class="btn" data-az="salvaconf">Salva</button></div></div>`;
   else if (SEZ === "accessi") corpo = htmlMembri();
   else if (SEZ === "vista" && SBX.ruolo === "proprietario") corpo = `<div class="card"><h2>Vista</h2>
-    <p class="hint">Guarda l'agenda come la vedono gli altri: menu, pulsanti, impegni condivisi e proposte cambiano secondo il ruolo. Solo tu hai questa scheda e nessuno sa che la stai usando. Per tornare indietro usa «Torna alla tua vista» in cima alla pagina.</p>
+    <p class="hint">Guarda e prova l'agenda come la usano gli altri: menu, pulsanti, impegni condivisi e proposte cambiano secondo il ruolo. È una <b>modalità prova</b>: puoi usare ogni funzione, ma niente viene salvato e nessuno vede ciò che fai. Solo tu hai questa scheda. Per uscire usa «Torna alla tua vista» in cima alla pagina.</p>
     <div class="row">${["amministratore","collaboratore","lettore"].map(r => `<button class="btn sec" data-az="vista" data-r="${r}">👁 Come ${esc(NOMI_VISTA[r])}</button>`).join("")}</div>
-    <p class="hint" style="margin-top:12px">In «La mia agenda» continui a vedere i tuoi impegni e appunti: quelli privati degli altri non sono visibili a nessuno, nemmeno a te.</p></div>`;
+    <p class="hint" style="margin-top:12px">In «La mia agenda» vedi i tuoi impegni e appunti: quelli privati degli altri non sono visibili a nessuno, nemmeno a te. Gestione dei membri e importazione dei backup non sono disponibili in prova.</p></div>`;
   else { const t = document.createElement("div"); renderCategorie(t); corpo = t.innerHTML.replace(/<h1>[^<]*<\/h1>/, ""); }
   m.innerHTML = `<h1>⚙ Impostazioni</h1>
     <div class="tabs">${tabs.map(([k,l]) => `<button data-az="sez" data-s="${k}" class="${SEZ === k ? "sel" : ""}">${l}</button>`).join("")}</div>
@@ -1293,6 +1298,7 @@ function htmlMembri(){
 }
 document.addEventListener("change", async ev => {
   const x = ev.target.closest && ev.target.closest("[data-mruolo]"); if (!x || !S.owner) return;
+  if (SBX.vista){ toast("In modalità prova i ruoli non si cambiano davvero."); return; }
   const { error } = await SBX.cl.rpc("cambia_membro", { p_id: x.dataset.mruolo, p_ruolo: x.value });
   if (error) toast("Non riesco a cambiare il ruolo."); else { await SBX.caricaMembri(); toast("Ruolo aggiornato: vale dal prossimo ingresso della persona."); }
 });
@@ -1369,6 +1375,7 @@ function htmlDocs(list){
 async function firmaDocs(){
   for (const el of document.querySelectorAll("[data-doc]")){
     const p = el.dataset.doc; let u = firmati.get(p);
+    if (SBX.provaBlob.has(p)) u = { url:SBX.provaBlob.get(p), t:Infinity };
     if (!u || u.t < Date.now()){
       const { data } = await SBX.cl.storage.from("documenti").createSignedUrl(p, 3600);
       if (!data) continue;
@@ -1516,7 +1523,8 @@ async function caricaDoc(files){
     if (info) info.textContent = `Caricamento di ${f.name}…`;
     const est = (f.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
     const path = `${S.uid}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${est}`;
-    const { error } = await SBX.cl.storage.from("documenti").upload(path, f, { contentType: f.type || "application/octet-stream" });
+    if (SBX.vista) SBX.provaBlob.set(path, URL.createObjectURL(f));
+    const { error } = SBX.vista ? {} : await SBX.cl.storage.from("documenti").upload(path, f, { contentType: f.type || "application/octet-stream" });
     if (error){ console.error(error); toast(`Caricamento di ${f.name} non riuscito`); continue; }
     if (Mia) Mia.allegati.push({ path, nome:f.name.slice(0, 120), tipo:f.type || "" });
     disegnaMiaDocs();
@@ -1567,7 +1575,7 @@ async function salvaMia(b){
   try {
     await salvaPers(Mia.docId, dati);
     const via = Mia.prima.filter(p => !Mia.allegati.some(a => a.path === p));
-    if (via.length) await SBX.cl.storage.from("documenti").remove(via);
+    if (via.length && !SBX.vista) await SBX.cl.storage.from("documenti").remove(via);
     toast(dati.visibilita === "privato" ? "Salvato: lo vedi solo tu." : `Salvato: visibile a ${VIS[dati.visibilita][1]}.`);
     chiudiForm(); Mia = null; render();
   } catch(e){ b.disabled = false; }
@@ -1588,7 +1596,7 @@ async function clickMia(az, b, id){
     if (!conferma(b, "Elimino?")) return;
     const path = "personale/" + Mia.docId, files = Mia.prima;
     await scrivi(path, () => S.db.doc(path).delete()).then(async () => {
-      if (files.length) await SBX.cl.storage.from("documenti").remove(files);
+      if (files.length && !SBX.vista) await SBX.cl.storage.from("documenti").remove(files);
       toast("Appuntamento eliminato."); chiudiForm(); Mia = null; render();
     }).catch(() => {});
   }
@@ -2113,7 +2121,9 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-az]"); if (!b) return;
   const az = b.dataset.az, id = b.dataset.id, c = b.dataset.c;
   if (await clickMia(az, b, id)) return;
-  if (az === "vista"){ applicaVista(b.dataset.r || null); if (!SBX.vista){ SEZ = "vista"; location.hash = "#impostazioni"; } else location.hash = "#agenda"; render(); window.scrollTo(0, 0); return; }
+  if (az === "vista"){
+    if (!b.dataset.r && SBX.vista){ location.hash = "#impostazioni"; location.reload(); return; } // esce dalla prova: si ricaricano i dati veri
+    applicaVista(b.dataset.r || null); location.hash = "#agenda"; render(); window.scrollTo(0, 0); toast("Modalità prova: prova pure tutto, niente viene salvato."); return; }
   if (az === "giorno"){ ev.preventDefault(); if (location.hash === "#proposte") location.hash = "#agenda"; vaiA(b.dataset.g); }
   else if (az === "nuovo" && S.admin) apriForm({ modo:"evento" });
   else if (az === "proponi") apriForm({ modo:"proposta" });
@@ -2243,6 +2253,7 @@ document.addEventListener("click", async ev => {
     b.disabled = false;
   }
   else if (az === "mtimporta" && S.owner){
+    if (SBX.vista){ toast("In modalità prova questa funzione non è disponibile: torna alla tua vista."); return; }
     const f = ($("#mt_imp").files || [])[0]; if (!f){ toast("Scegli prima il file del backup."); return; }
     if (!conferma(b, "Confermi l'importazione?")) return;
     const info = $("#mt_impinfo"); b.disabled = true;
@@ -2267,6 +2278,7 @@ document.addEventListener("click", async ev => {
   }
   else if (az === "esci"){ ev.preventDefault(); await SBX.cl.auth.signOut(); }
   else if (az === "addmembro" && S.owner){
+    if (SBX.vista){ toast("In modalità prova questa funzione non è disponibile: torna alla tua vista."); return; }
     const email = $("#mb_email").value.trim().toLowerCase(), nome = $("#mb_nome").value.trim().slice(0, 80), ruolo = $("#mb_ruolo").value;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("Scrivi un'email valida."); return; }
     b.disabled = true;
@@ -2276,6 +2288,7 @@ document.addEventListener("click", async ev => {
     $("#mb_email").value = ""; $("#mb_nome").value = ""; await SBX.caricaMembri(); toast(`${nome || "Persona"} aggiunta. Ora può entrare con «Primo accesso».`); render();
   }
   else if (az === "delmembro" && S.owner){
+    if (SBX.vista){ toast("In modalità prova questa funzione non è disponibile: torna alla tua vista."); return; }
     if (!conferma(b, "Togli l'accesso?")) return;
     const { error } = await SBX.cl.rpc("togli_membro", { p_id:id });
     if (error){ toast("Operazione non riuscita."); return; }
