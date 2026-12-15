@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda del Sindaco</title>
+<style>
+:root{--acc:#7a1f2b;--acc2:#9c2b3a;--oro:#b8892d;--bg:#f5f3ef;--card:#fff;--tx:#1f1d1b;--mut:#6d6862;--line:#e3ded6;--ok:#2f6b3a;--err:#a32020}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a19;--card:#262422;--tx:#f0ece6;--mut:#a9a39b;--line:#3a3734}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--acc)}
+@media (prefers-color-scheme:dark){a{color:#e8a0a9}}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.top{background:var(--acc);color:#fff;border-bottom:3px solid var(--oro)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:54px}
+.brand{font-weight:700;font-size:17px}
+.ruolo{font-size:12px;background:rgba(255,255,255,.16);border-radius:10px;padding:1px 8px;margin-left:8px;font-weight:600}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:14px}
+nav a:hover,nav a.sel{background:rgba(255,255,255,.16)}
+.badge{background:var(--oro);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+main{padding:18px 16px 70px}
+h1{font-size:21px;margin:0}
+h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:4px;background:var(--acc);color:#fff;border:0;border-radius:7px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--acc2)}
+.btn.sec{background:var(--card);color:var(--acc);border:1px solid var(--line)}
+@media (prefers-color-scheme:dark){.btn.sec{color:#e8a0a9}}
+.btn.pic{padding:4px 10px;font-size:13px}
+.btn.dan{background:var(--card);color:var(--err);border:1px solid #e6c5c5}
+.btn.dan.arm{background:var(--err);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input[type=text],input[type=date],input[type=time],textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:var(--card);color:var(--tx)}
+textarea{min-height:64px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.hint{color:var(--mut);font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 14px}
+.week button{background:var(--card);border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 2px;font:inherit;font-size:13px;color:var(--tx);cursor:pointer}
+.week b{display:block;font-size:17px}
+.week .n{display:block;font-size:11px;color:var(--mut);min-height:15px}
+.week button.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+.week button.sel .n{color:#f3d48f}
+.week button.oggi:not(.sel){box-shadow:inset 0 0 0 2px var(--oro)}
+.ev{display:grid;grid-template-columns:70px 1fr;gap:14px}
+.ora{font-weight:800;font-size:19px;color:var(--acc)}
+@media (prefers-color-scheme:dark){.ora{color:#e8a0a9}}
+.ora.tg{font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;line-height:1.3}
+.tit{font-weight:800;text-transform:uppercase;font-size:16px}
+.sub{font-style:italic}
+.luogo{color:var(--mut)}
+.note{white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.chip{background:#f6efe2;border:1px solid #ead9b8;color:#6b4e16;border-radius:20px;padding:1px 10px;font-size:12.5px;font-weight:600}
+.chiplab{font-size:12px;color:var(--mut)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{height:120px;border-radius:6px;border:1px solid var(--line);display:block;background:#eee}
+.pdf{display:inline-block;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.azioni{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.vuoto{text-align:center;color:var(--mut);padding:34px 16px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:14px 0 0;padding:6px 14px 12px}
+legend{font-weight:700;font-size:13px;padding:0 6px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.checks label{font-weight:400;font-size:14px;margin:6px 0 0;display:flex;gap:6px;align-items:center}
+.comm{border-top:1px solid var(--line);padding:8px 0}
+.comm .meta{font-size:12.5px;color:var(--mut)}
+.commenti{margin-top:12px;border-top:1px dashed var(--line);padding-top:6px}
+.stato{font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px}
+.stato.in_attesa{background:#fff4dc;color:#8a5a00}
+.stato.accettata{background:#e6f3e8;color:var(--ok)}
+.stato.respinta{background:#f8e5e5;color:var(--err)}
+.tabs{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.tabs button{padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--tx);background:var(--card);font:inherit;font-size:13.5px;cursor:pointer}
+.tabs button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+pre.wa{white-space:pre-wrap;background:#e7f7dc;color:#1f1d1b;border:1px solid #cde8bb;border-radius:8px;padding:14px;font:14.5px/1.5 system-ui,sans-serif;margin:0}
+.opz{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.opz span{flex:1}
+.opz .stato,.opz .azioni,.opz .stato *{flex:none}
+.mini{background:none;border:1px solid var(--line);border-radius:5px;cursor:pointer;padding:1px 8px;font-size:13px;color:var(--mut)}
+.mini.x{color:var(--err)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:20}
+.modal .card{width:100%;max-width:720px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1f1d1b;color:#fff;padding:10px 16px;border-radius:8px;z-index:30;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:14px}
+.avviso{background:#fff4dc;border:1px solid #f0dca8;color:#6b4a00;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.hidden{display:none!important}
+.card.bozza{border:2px dashed var(--oro);background:color-mix(in srgb,var(--card) 92%,#b8892d)}
+.tagb{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 9px;background:#fff4dc;color:#8a5a00;border:1px solid #f0dca8;margin-bottom:4px}
+.tagb.del{background:#f8e5e5;color:var(--err);border-color:#efcccc}
+.tchip{display:inline-block;font:inherit;font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 9px;margin:0 4px 4px 0;border:1px solid var(--line);background:var(--card);color:var(--mut)}
+.st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 9px;margin:0 4px 4px 0}
+.st.da_assegnare{background:#fff4dc;color:#8a5a00}
+.st.in_attesa{background:#eef2fb;color:#1f3f7a}
+.st.annullato,.st.rinviato{background:#f8e5e5;color:var(--err)}
+.ann .tit,.e.ann{text-decoration:line-through;opacity:.7}
+.warn{color:var(--err);font-size:13px;font-weight:600;margin-top:6px}
+.filtri{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.li:hover .tit{color:var(--acc)}
+.li .tit{font-size:14.5px}
+.gh{font-weight:700;text-transform:capitalize;margin:18px 0 4px;color:var(--acc)}
+.gh:first-child{margin-top:0}
+.mese{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mese .h{font-size:12px;color:var(--mut);text-align:center;font-weight:700}
+.mese button{min-height:96px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 5px;font:inherit;color:var(--tx);cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden;align-items:stretch;justify-content:flex-start}
+.mese button:hover{border-color:var(--acc)}
+.mese button.fuori{opacity:.4}
+.mese button.oggi{box-shadow:inset 0 0 0 2px var(--oro)}
+.mese .d{font-weight:700;font-size:13px}
+.mese .n{font-size:11px;color:var(--mut)}
+.mese .e{font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--line);padding-left:3px}
+.mese .piu{font-size:11px;color:var(--mut)}
+@media(max-width:600px){.mese button{min-height:58px}.mese .e,.mese .piu{display:none}.mese .n{color:var(--acc);font-weight:700}}
+.ades{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.top,main{position:relative;z-index:1}
+.fxoff{background:none;border:0;color:#fff;padding:6px 10px;border-radius:6px;font:inherit;font-size:17px;line-height:1;cursor:pointer}
+.fxoff:hover{background:rgba(255,255,255,.16)}
+.fxoff.off{opacity:.55}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <div class="brand"><span id="titoloApp">Agenda del Sindaco</span><span class="ruolo" id="ruolo"></span></div>
+  <nav id="nav">
+    <a href="#agenda" data-v="agenda">Agenda</a>
+    <a href="#elenco" data-v="elenco">Elenco</a>
+    <a href="#mese" data-v="mese">Mese</a>
+    <a href="#proposte" data-v="proposte">Proposte <span class="badge hidden" id="nprop"></span></a>
+    <a href="#approvazioni" data-v="approvazioni" class="solostaff hidden">Da approvare <span class="badge hidden" id="nbozze"></span></a>
+    <a href="#promemoria" data-v="promemoria" class="solostaff hidden" id="navProm">Promemoria</a>
+    <a href="#sale" data-v="sale" class="solostaff hidden">Sale <span class="badge hidden" id="nsale"></span></a>
+    <a href="#giunta" data-v="giunta" class="solostaff hidden">Giunta <span class="badge hidden" id="ngiunta"></span></a>
+    <button id="fxoff" class="fxoff hidden" data-az="fxoff" type="button">✨</button>
+    <a href="#impostazioni" data-v="impostazioni" class="hidden" id="navImp" title="Impostazioni" aria-label="Impostazioni" style="font-size:19px;line-height:1">⚙</a>
+    <a href="#" data-az="esci" title="Esci" aria-label="Esci">Esci</a>
+  </nav>
+</div></header>
+<main class="wrap" id="main"><div class="card vuoto">Caricamento dell'agenda…</div></main>
+<div id="modal" class="modal hidden"></div>
+<div id="login" class="hidden" style="position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:16px"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="vendor/supabase.js"></script>
+<script>
+// ------------------------------------------------------------------ collegamento a Supabase
+// Fornisce alla pagina gli stessi oggetti che usava su Claude (db, user, assets),
+// ma con i dati nel progetto Supabase dell'ente e l'accesso con email e password.
+"use strict";
+const SB_URL = "https://kefvihvobzzkrkgjyivt.supabase.co";
+const SB_KEY = "sb_publishable_6Cdx7RkNDeZOBoPbKUJNsg_A4fWb_sZ";
+const SBX = { cl: null, sess: null, ruolo: null, cache: new Map(), carichi: new Map(), asc: new Set(), recenti: new Map(), canale: null, membri: null };
+
+(function(){
+  SBX.cl = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+
+  // ---------------- errori: stessa forma che la pagina si aspetta
+  function errore(e){
+    const x = new Error((e && e.message) || "errore");
+    const c = e && (e.code || e.statusCode);
+    x.code = c === "42501" || c === "PGRST301" || c === 401 || c === 403 ? "permission_denied" : (c === "413" ? "too_large" : String(c || "unknown"));
+    return x;
+  }
+  const parti = p => { const i = p.indexOf("/"); return [p.slice(0, i), p.slice(i + 1)]; };
+  const istantanea = (id, dati, pend) => ({ id, exists: !!dati, data: () => dati ? JSON.parse(JSON.stringify(dati)) : undefined, metadata: { fromCache: false, hasPendingWrites: !!pend } });
+
+  // ---------------- cache per collezione e avvisi a chi ascolta
+  function mappa(c){ if (!SBX.cache.has(c)) SBX.cache.set(c, new Map()); return SBX.cache.get(c); }
+  function avvisa(c, id, pend){
+    for (const a of SBX.asc){
+      if (a.c !== c) continue;
+      if (a.id === undefined) a.cb(lista(c, a.filtro));
+      else if (a.id === id) a.cb(istantanea(id, mappa(c).get(id), pend));
+    }
+  }
+  function lista(c, filtro){
+    const docs = [...mappa(c).entries()].filter(([, d]) => !filtro || filtro(d)).map(([id, d]) => istantanea(id, d));
+    return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false, hasPendingWrites: false } };
+  }
+  async function carica(c){
+    if (!SBX.carichi.has(c)) SBX.carichi.set(c, (async () => {
+      const m = mappa(c); let da = 0;
+      for (;;){
+        const { data, error } = await SBX.cl.from("documenti").select("id,dati").eq("collezione", c).range(da, da + 999);
+        if (error){ SBX.carichi.delete(c); throw errore(error); }
+        data.forEach(r => m.set(r.id, r.dati));
+        if (data.length < 1000) break; da += 1000;
+      }
+    })());
+    return SBX.carichi.get(c);
+  }
+  function tempoReale(){
+    if (SBX.canale) return;
+    SBX.canale = SBX.cl.channel("documenti").on("postgres_changes", { event: "*", schema: "public", table: "documenti" }, p => {
+      const r = p.eventType === "DELETE" ? p.old : p.new; if (!r || !r.collezione) return;
+      const m = mappa(r.collezione);
+      if (p.eventType === "DELETE") m.delete(r.id); else m.set(r.id, r.dati);
+      const k = r.collezione + "/" + r.id, t = SBX.recenti.get(k);
+      avvisa(r.collezione, r.id, t && Date.now() - t < 6000);
+    }).subscribe(st => { if (st === "SUBSCRIBED"){ if (SBX.giaCollegato) ricarica(); SBX.giaCollegato = true; } });
+  }
+  // dopo una riconnessione rilegge tutto, così non si perde nessuna modifica
+  async function ricarica(){
+    for (const c of [...SBX.carichi.keys()]){
+      SBX.carichi.delete(c); SBX.cache.set(c, new Map());
+      try { await carica(c); avvisa(c); for (const id of mappa(c).keys()) avvisa(c, id); } catch(e){}
+    }
+  }
+  function ascolta(a){
+    SBX.asc.add(a);
+    carica(a.c).then(() => { if (!SBX.asc.has(a)) return; a.id === undefined ? a.cb(lista(a.c, a.filtro)) : a.cb(istantanea(a.id, mappa(a.c).get(a.id))); }, e => a.err && a.err(e));
+    return () => SBX.asc.delete(a);
+  }
+  async function scrivi(c, id, dati){
+    SBX.recenti.set(c + "/" + id, Date.now());
+    const { error } = await SBX.cl.from("documenti").upsert({ collezione: c, id, dati, aggiornato: new Date().toISOString() });
+    if (error) throw errore(error);
+    mappa(c).set(id, dati); avvisa(c, id, true);
+  }
+  function doc(path){
+    const [c, id] = parti(path);
+    return {
+      id,
+      async get(){
+        const { data, error } = await SBX.cl.from("documenti").select("dati").eq("collezione", c).eq("id", id).maybeSingle();
+        if (error) throw errore(error);
+        return istantanea(id, data ? data.dati : null);
+      },
+      set: dati => scrivi(c, id, JSON.parse(JSON.stringify(dati))),
+      async update(parz){
+        const s = await this.get(); if (!s.exists){ const e = new Error("not found"); e.code = "not_found"; throw e; }
+        return scrivi(c, id, Object.assign(s.data(), JSON.parse(JSON.stringify(parz))));
+      },
+      async delete(){
+        SBX.recenti.set(path, Date.now());
+        const { error } = await SBX.cl.from("documenti").delete().eq("collezione", c).eq("id", id);
+        if (error) throw errore(error);
+        mappa(c).delete(id); avvisa(c, id, true);
+      },
+      onSnapshot: (cb, err) => ascolta({ c, id, cb, err })
+    };
+  }
+  const OPS = { "==": (a, b) => a === b, "!=": (a, b) => a !== b, "<": (a, b) => a < b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, ">=": (a, b) => a >= b };
+  function collection(c, filtro){
+    return {
+      where(f, op, v){ const prima = filtro, fn = OPS[op] || (() => true); return collection(c, d => (!prima || prima(d)) && d && d[f] !== undefined && fn(d[f], v)); },
+      async get(){ await carica(c); return lista(c, filtro); },
+      onSnapshot: (cb, err) => ascolta({ c, cb, err, filtro })
+    };
+  }
+  const db = { doc, collection };
+
+  // ---------------- utente e ruoli
+  async function caricaMembri(){
+    const { data, error } = await SBX.cl.from("membri").select("email,user_id,nome,ruolo").order("nome");
+    if (error) throw errore(error);
+    SBX.membri = data; return data;
+  }
+  const user = {
+    id: async () => SBX.sess ? SBX.sess.user.id : null,
+    canEdit: async () => ["proprietario", "amministratore"].includes(SBX.ruolo),
+    isOwner: async () => ["proprietario", "amministratore"].includes(SBX.ruolo),
+    can: async p => p === "data.write" ? ["proprietario", "amministratore", "collaboratore"].includes(SBX.ruolo) : false,
+    async profiles(ids){
+      if (!SBX.membri) await caricaMembri().catch(() => {});
+      const out = {};
+      for (const id of ids){ const m = (SBX.membri || []).find(x => x.user_id === id); if (m) out[id] = { name: m.nome || m.email }; }
+      return out;
+    }
+  };
+
+  // ---------------- locandine
+  const assets = {
+    async upload(file, opt){
+      if (file.size > 20 * 1024 * 1024){ const e = new Error("too large"); e.code = "too_large"; throw e; }
+      const tipo = (opt && opt.type) || file.type;
+      const est = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
+      const nome = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "." + est;
+      const { error } = await SBX.cl.storage.from("locandine").upload(nome, file, { contentType: tipo, upsert: false });
+      if (error) throw errore(error);
+      return { id: nome, contentType: tipo };
+    }
+  };
+
+  // ---------------- accesso
+  let pronto; const attesa = new Promise(r => pronto = r);
+  const box = () => document.getElementById("login");
+  function mostraLogin(msg, modo){
+    const b = box(); b.classList.remove("hidden");
+    const nuova = modo === "nuovapw";
+    b.innerHTML = `<div class="card" style="max-width:420px;margin:8vh auto 0">
+      <h1 style="margin-bottom:6px">Agenda del Sindaco</h1>
+      <p class="hint" style="margin-top:0">${nuova ? "Scegli la nuova password." : "Entra con l'email con cui la segreteria ti ha invitato."}</p>
+      ${msg ? `<div class="avviso">${msg}</div>` : ""}
+      <form id="lg_form">
+        ${nuova ? "" : `<label for="lg_email">Email</label><input type="email" id="lg_email" autocomplete="email" required style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:16px">`}
+        <label for="lg_pw">${nuova ? "Nuova password" : "Password"}</label><input type="password" id="lg_pw" autocomplete="${nuova ? "new-password" : "current-password"}" minlength="8" required style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:16px">
+        <div class="row" style="margin-top:16px">
+          <button class="btn" type="submit" id="lg_ok">${nuova ? "Salva la password" : "Entra"}</button>
+          ${nuova ? "" : `<button class="btn sec" type="button" id="lg_nuovo">Primo accesso</button>`}
+        </div>
+      </form>
+      ${nuova ? "" : `<p class="hint" style="margin-top:14px"><b>Primo accesso:</b> scrivi la tua email, scegli una password (almeno 8 caratteri) e premi «Primo accesso».<br><a href="#" id="lg_reset">Ho dimenticato la password</a></p>`}
+    </div>`;
+    const f = document.getElementById("lg_form");
+    const val = () => ({ email: nuova ? "" : document.getElementById("lg_email").value.trim(), password: document.getElementById("lg_pw").value });
+    const occupa = on => b.querySelectorAll("button").forEach(x => x.disabled = on);
+    f.onsubmit = async ev => {
+      ev.preventDefault(); occupa(true);
+      const v = val();
+      const r = nuova ? await SBX.cl.auth.updateUser({ password: v.password }) : await SBX.cl.auth.signInWithPassword(v);
+      occupa(false);
+      if (r.error) mostraLogin(/invalid login/i.test(r.error.message) ? "Email o password non corrette." : "Accesso non riuscito: " + esc0(r.error.message));
+      else if (nuova){ history.replaceState(null, "", location.pathname); avviaSessione(r.data.user ? (await SBX.cl.auth.getSession()).data.session : SBX.sess); }
+    };
+    const nb = document.getElementById("lg_nuovo");
+    if (nb) nb.onclick = async () => {
+      if (!f.reportValidity()) return; occupa(true);
+      const r = await SBX.cl.auth.signUp(val());
+      occupa(false);
+      if (r.error) mostraLogin(/registered/i.test(r.error.message) ? "Questa email ha già una password: usa «Entra»." : "Registrazione non riuscita: " + esc0(r.error.message));
+      else if (!r.data.session) mostraLogin("Controlla la posta: ti è arrivata un'email per confermare l'indirizzo.");
+    };
+    const rs = document.getElementById("lg_reset");
+    if (rs) rs.onclick = async ev => {
+      ev.preventDefault();
+      const email = document.getElementById("lg_email").value.trim();
+      if (!email){ mostraLogin("Scrivi prima la tua email, poi premi «Ho dimenticato la password»."); return; }
+      const r = await SBX.cl.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      mostraLogin(r.error ? "Invio non riuscito: chiedi alla segreteria di aiutarti." : "Se l'email è registrata, ti arriva un messaggio con il link per cambiare la password.");
+    };
+  }
+  const esc0 = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  async function avviaSessione(sess){
+    if (!sess) return;
+    SBX.sess = sess;
+    const { data, error } = await SBX.cl.rpc("entra", { p_nome: null });
+    if (error){ mostraLogin("Non riesco a verificare il tuo accesso: riprova tra poco."); return; }
+    SBX.ruolo = data;
+    if (!data){
+      mostraLogin(`La tua email (${esc0(sess.user.email)}) non è tra i membri dell'agenda. Chiedi alla segreteria di aggiungerti, poi ricarica la pagina.`);
+      const b = box().querySelector("form"); if (b) b.insertAdjacentHTML("afterend", `<button class="btn sec" id="lg_esci" style="margin-top:10px">Esci</button>`);
+      const e = document.getElementById("lg_esci"); if (e) e.onclick = () => SBX.cl.auth.signOut().then(() => location.reload());
+      return;
+    }
+    box().classList.add("hidden"); box().innerHTML = "";
+    await caricaMembri().catch(() => {});
+    tempoReale();
+    pronto();
+  }
+  SBX.cl.auth.onAuthStateChange((ev, sess) => {
+    if (ev === "PASSWORD_RECOVERY"){ SBX.sess = sess; mostraLogin("", "nuovapw"); return; }
+    if (ev === "SIGNED_IN" && !SBX.sess) avviaSessione(sess);
+    if (ev === "SIGNED_OUT"){ SBX.sess = null; location.reload(); }
+    if (ev === "TOKEN_REFRESHED") SBX.sess = sess;
+  });
+  SBX.cl.auth.getSession().then(({ data }) => {
+    if (/type=recovery/.test(location.hash)) return;
+    if (data.session) avviaSessione(data.session); else mostraLogin();
+  });
+
+  SBX.caricaMembri = caricaMembri;
+  SBX.errore = errore;
+  // stessa interfaccia della piattaforma Claude: la pagina chiede db, user, assets
+  window.claude = { async use(n){ await attesa; return { db, user, assets }[n] || null; } };
+})();
+</script>
+<script>
+"use strict";
+// ---------------------------------------------------------------- utilità
+const GIORNI = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const GBREVI = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const daIso = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const piuGiorni = (s, n) => { const d = daIso(s); d.setDate(d.getDate()+n); return iso(d); };
+const lunedi = s => { const d = daIso(s); const w = (d.getDay()+6)%7; d.setDate(d.getDate()-w); return iso(d); };
+const dataLunga = s => { if(!s) return ""; const d = daIso(s); return `${GIORNI[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}`; };
+const oraPunto = o => o ? o.replace(":", ".") : "";
+const nuovoId = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const quando = ts => { if(!ts) return ""; const d = new Date(ts); return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+const blob = id => SB_URL + "/storage/v1/object/public/locandine/" + encodeURIComponent(id);
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add("hidden"),6000); }
+
+// scritture: una alla volta per documento
+const code = {};
+function scrivi(path, fn){
+  const p = (code[path] || Promise.resolve()).then(fn).catch(e => {
+    console.error(e);
+    if (e && e.code === "permission_denied") toast("Non hai il permesso per questa operazione.");
+    else if (e && e.code === "quota_exceeded") toast("Spazio del database esaurito: elimina impegni vecchi.");
+    else if (e && e.code === "invalid_argument"){
+      if (S.admin) toast("Operazione non riuscita: dati non validi.");
+      else { S.soloCommenti = true; S.collab = false; S.staff = false; $("#ruolo").textContent = "Lettore"; document.querySelectorAll(".solostaff").forEach(e => e.classList.add("hidden")); toast("Con l'accesso da Commentatore puoi inviare proposte e commenti tramite i commenti della pagina."); render(); }
+    }
+    else toast("Salvataggio non riuscito, riprova.");
+    throw e;
+  });
+  code[path] = p.catch(()=>{});
+  return p;
+}
+
+// ---------------------------------------------------------------- stato
+const S = {
+  db:null, user:null, assets:null, uid:null, admin:false, scrive:false,
+  giorno: iso(new Date()), settimana:null, eventi:[], caricato:false, errore:"",
+  categorie:null, proposte:{}, commenti:{}, aperti:new Set(), filtro:"in_attesa", aggiornamento:false,
+  nomi:{}, owner:false, sale:null, pren:[], riunioni:[], persone:[], filtroG:"in_attesa", conf:null, confBozza:null, bozze:[], collab:false, staff:false, pending:[], adminOnline:false, consegnando:new Set(),
+  adesioni:[], fl:{ q:"", tipo:"", part:"", stato:"", periodo:"prossimi" }, mese:null
+};
+let unsubSett = null;
+const CONF_DEF = { titolo:"Agenda del Sindaco", ente:"", intestazione:"PROMEMORIA AGENDA", etichettaAgg:"AGGIORNAMENTO", colore:"#7a1f2b",
+  lettoriProposte:true, lettoriCommenti:true, collabCategorie:true, collabPromemoria:true, collabProposte:true };
+const C = () => Object.assign({}, CONF_DEF, S.conf || {});
+function applicaConf(){
+  const c = C();
+  $("#titoloApp").textContent = c.titolo || CONF_DEF.titolo;
+  document.title = (c.titolo || CONF_DEF.titolo) + (c.ente ? " – " + c.ente : "");
+  if (/^#[0-9a-fA-F]{6}$/.test(c.colore)){ document.documentElement.style.setProperty("--acc", c.colore); document.documentElement.style.setProperty("--acc2", c.colore); }
+  if (S.collab){
+    $("#navProm").classList.toggle("hidden", !c.collabPromemoria);
+  }
+  avviaFesta();
+}
+
+function vista(){ const h = location.hash.replace("#",""); return ["agenda","elenco","mese","proposte","promemoria","categorie","approvazioni","impostazioni","sale","giunta"].includes(h) ? h : "agenda"; }
+
+// ---------------------------------------------------------------- avvio
+(async function avvio(){
+  const timer = setTimeout(()=>{ if(!S.caricato){ S.errore="Non riesco a raggiungere i dati dell'agenda: controlla la connessione e di aver effettuato l'accesso."; render(); } }, 10000);
+  try {
+    S.db = await claude.use("db");
+    S.user = await claude.use("user");
+    S.assets = await claude.use("assets");
+    S.comments = await claude.use("comments");
+    S.room = await claude.use("room");
+  } catch(e){ console.error(e); }
+  if (!S.db){ clearTimeout(timer); S.errore = "Per usare l'agenda devi accedere con il tuo account."; render(); return; }
+  if (S.user){
+    S.uid = await S.user.id();
+    S.admin = await S.user.canEdit();
+    S.owner = await S.user.isOwner();
+    // I lettori (livello Contributor) scrivono solo le proprie proposte e i propri commenti:
+    // can("data.write") riguarda i dati condivisi riservati agli amministratori, quindi non va usato qui.
+    S.scrive = S.admin || !!S.uid;
+    // Collaboratore = livello Contributor: può scrivere i dati condivisi (non gli impegni approvati)
+    const w = await S.user.can("data.write");
+    // Collaboratore solo se la piattaforma conferma il permesso di scrittura (livello Contributor).
+    // Se non lo conferma (es. Commentatore invitato da fuori organizzazione) è un lettore.
+    S.collab = !S.admin && w === true;
+    S.staff = S.admin || S.collab;
+  }
+  $("#ruolo").textContent = { proprietario:"Proprietario", amministratore:"Amministratore", collaboratore:"Collaboratore" }[SBX.ruolo] || "Lettore";
+  document.querySelectorAll(".solostaff").forEach(e => e.classList.toggle("hidden", !S.staff));
+  $("#navImp").classList.toggle("hidden", !S.owner);
+
+  avviaConsegna();
+  if (S.staff) avviaSaleGiunta();
+  S.db.doc("config/generale").onSnapshot(s => { S.conf = s.exists ? s.data() : {}; applicaConf(); render(); }, e => console.error(e));
+  S.db.doc("impostazioni/categorie").onSnapshot(s => { S.categorie = s.exists ? (s.data().categorie || []) : []; render(); }, e => console.error(e));
+  S.db.doc("impostazioni/aggiorna").onSnapshot(s => {
+    if (s.exists && !s.metadata.hasPendingWrites){
+      const ts = s.data().ts;
+      if (S._aggTs && ts !== S._aggTs){ toast("La segreteria ha aggiornato l'agenda."); render(); }
+      S._aggTs = ts;
+    }
+  });
+  S.db.collection("commenti").onSnapshot(s => {
+    S.commenti = {}; s.docs.forEach(d => S.commenti[d.id] = (d.data().items || [])); render();
+  }, e => console.error(e));
+  S.db.collection("adesioni").onSnapshot(s => { S.adesioni = s.docs.map(d => Object.assign({ id:d.id }, d.data())); render(); }, e => console.error(e));
+  if (S.staff){
+    S.db.collection("bozze").onSnapshot(s => { S.bozze = s.docs.map(d => Object.assign({ id:d.id }, d.data())); render(); }, e => console.error(e));
+  }
+  if (S.staff){
+    S.db.collection("proposte").onSnapshot(s => {
+      S.proposte = {}; s.docs.forEach(d => S.proposte[d.id] = (d.data().items || [])); render();
+    }, e => console.error(e));
+  } else if (S.uid){
+    S.db.doc("proposte/" + S.uid).onSnapshot(s => {
+      S.proposte = { [S.uid]: s.exists ? (s.data().items || []) : [] };
+      const arrivate = new Set(S.proposte[S.uid].map(p => p.id));
+      const prima = S.pending.length;
+      S.pending = S.pending.filter(p => !arrivate.has(p.id));
+      if (S.pending.length !== prima){ salvaPending(); toast("Proposta consegnata agli amministratori."); }
+      render();
+    }, e => console.error(e));
+  }
+  abbonaSettimana(timer);
+  window.addEventListener("hashchange", render);
+})();
+
+function abbonaSettimana(timer){
+  // tutti gli impegni: servono a elenco, mese, filtri e sovrapposizioni
+  S.settimana = lunedi(S.giorno);
+  if (unsubSett) return;
+  unsubSett = S.db.collection("eventi").onSnapshot(s => {
+    S.eventi = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    if (!s.metadata.fromCache){ S.caricato = true; S.errore = ""; if (timer) clearTimeout(timer); }
+    else if (!S.caricato) S.caricato = true;
+    render();
+  }, e => { console.error(e); S.caricato = true; S.errore = "Impossibile leggere l'agenda."; if (timer) clearTimeout(timer); render(); });
+}
+
+function vaiA(giorno){ S.giorno = giorno; abbonaSettimana(); render(); }
+
+// ---------------------------------------------------------------- dati derivati
+function eventiDel(giorno){
+  return S.eventi.filter(e => e.data === giorno).sort((a,b) => {
+    if (!a.ora && b.ora) return 1; if (a.ora && !b.ora) return -1;
+    return (a.ora||"").localeCompare(b.ora||"") || (a.creato||0) - (b.creato||0);
+  });
+}
+function categorieDi(e){
+  const sel = new Set(e.opzioni || []);
+  return (S.categorie || []).map(c => ({ nome:c.nome, mostraNome:c.mostraNome, opzioni:(c.opzioni||[]).filter(o => sel.has(o.id)).map(o => o.nome) })).filter(c => c.opzioni.length);
+}
+function commentiDi(eid){
+  const out = [];
+  for (const [uid, items] of Object.entries(S.commenti)) for (const c of items) if (c.eventoId === eid) out.push(Object.assign({ uid }, c));
+  return out.sort((a,b) => a.ts - b.ts);
+}
+function tutteProposte(){
+  const out = [];
+  for (const [uid, items] of Object.entries(S.proposte)) for (const p of items) out.push(Object.assign({ uid }, p));
+  return out.sort((a,b) => (a.data||"").localeCompare(b.data||"") || (a.ora||"").localeCompare(b.ora||""));
+}
+async function nomi(ids){
+  if (!S.user || !ids.length) return {};
+  try { return await S.user.profiles([...new Set(ids)]); } catch(e){ return {}; }
+}
+function testoPromemoria(giorno, eventi, agg){
+  const r = [C().intestazione || "PROMEMORIA AGENDA", `*${dataLunga(giorno).toUpperCase()}*`];
+  if (agg) r.push(`*${C().etichettaAgg || "AGGIORNAMENTO"}*`);
+  for (const e of eventi){
+    r.push("");
+    if (e.ora) r.push(`Ore *${oraPunto(e.ora)}*`);
+    r.push(`*${(e.titolo||"").toUpperCase()}*`);
+    if (e.sottotitolo) r.push(`_${e.sottotitolo}_`);
+    if (e.luogo) r.push(e.luogo);
+    if (e.note) r.push(e.note);
+    for (const c of categorieDi(e)){
+      const n = c.opzioni.map(o => o.toUpperCase()).join(" - ");
+      r.push(c.mostraNome ? `${c.nome}: *${n}*` : `*${n}*`);
+    }
+  }
+  return r.join("\n");
+}
+
+// ---------------------------------------------------------------- render
+function render(){
+  const v = vista();
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("sel", a.dataset.v === v));
+  const nAtt = tutteProposte().filter(p => p.stato === "in_attesa").length;
+  const b = $("#nprop"); b.textContent = nAtt; b.classList.toggle("hidden", !(S.staff && nAtt));
+  const ns = $("#nsale"), ng = $("#ngiunta");
+  const nps = gestore() ? S.pren.filter(x => x.stato === "in_attesa").length : 0;
+  const npg = gestore() ? S.riunioni.filter(x => x.stato === "in_attesa").length : 0;
+  ns.textContent = nps; ns.classList.toggle("hidden", !nps);
+  ng.textContent = npg; ng.classList.toggle("hidden", !npg);
+  const nb = $("#nbozze"); nb.textContent = S.bozze.length; nb.classList.toggle("hidden", !(S.staff && S.bozze.length));
+  const m = $("#main");
+  // conserva ciò che l'utente sta scrivendo durante gli aggiornamenti in tempo reale
+  const salvati = {}; let focusId = document.activeElement && m.contains(document.activeElement) ? document.activeElement.id : null;
+  m.querySelectorAll("input[type=text][id],textarea[id]").forEach(x => { if (x.value) salvati[x.id] = x.value; });
+  disegna(m, v);
+  if (S.propSospesa) m.insertAdjacentHTML("afterbegin", htmlPropBox());
+  if (S.pending.length && !S.staff) m.insertAdjacentHTML("afterbegin", htmlPending());
+  for (const [k, val] of Object.entries(salvati)){ const x = document.getElementById(k); if (x && !x.value) x.value = val; }
+  if (focusId){ const x = document.getElementById(focusId); if (x) x.focus(); }
+  riempiNomi();
+}
+function disegna(m, v){
+  if (S.errore && !S.caricato){ m.innerHTML = `<div class="card vuoto">${esc(S.errore)}</div>`; return; }
+  if (!S.caricato || S.categorie === null){ m.innerHTML = `<div class="card vuoto">Caricamento dell'agenda…</div>`; return; }
+  if (v === "agenda") renderAgenda(m);
+  else if (v === "elenco") renderElenco(m);
+  else if (v === "mese") renderMese(m);
+  else if (v === "proposte") renderProposte(m);
+  else if (v === "promemoria" && (S.admin || (S.collab && C().collabPromemoria))) renderPromemoria(m);
+  else if ((v === "categorie" || v === "impostazioni") && S.owner) renderImpostazioni(m);
+  else if (v === "sale" && S.staff) renderSale(m);
+  else if (v === "giunta" && S.staff) renderGiunta(m);
+  else if (v === "approvazioni" && S.staff) renderApprovazioni(m);
+  else renderAgenda(m);
+}
+
+async function riempiNomi(){
+  const els = [...document.querySelectorAll("[data-uid]")].filter(e => e.dataset.uid);
+  if (!els.length) return;
+  const ps = await nomi(els.map(e => e.dataset.uid));
+  els.forEach(e => { const p = ps[e.dataset.uid]; e.textContent = (p && p.name) || (e.dataset.uid === S.uid ? "Tu" : "Utente"); });
+}
+
+function htmlLocandine(list){
+  if (!list || !list.length) return "";
+  return `<div class="thumbs">${list.map(l => l.tipo === "application/pdf"
+    ? `<a class="pdf" href="${blob(esc(l.id))}" target="_blank" rel="noopener">📄 ${esc(l.nome || "Locandina PDF")}</a>`
+    : `<a href="${blob(esc(l.id))}" target="_blank" rel="noopener"><img src="${blob(esc(l.id))}" alt="Locandina" loading="lazy"></a>`).join("")}</div>`;
+}
+
+function htmlEvento(e){
+  const cats = categorieDi(e).map(c => `<div class="chips">${c.mostraNome ? `<span class="chiplab">${esc(c.nome)}:</span>` : ""}${c.opzioni.map(o => `<span class="chip">${esc(o)}</span>`).join("")}</div>`).join("");
+  const comm = commentiDi(e.id);
+  const aperto = S.aperti.has(e.id);
+  const pend = S.staff ? S.bozze.filter(z => z.eventoId === e.id) : [];
+  return `<div class="card ev ${spento(e) ? "ann" : ""}" data-comment-target>
+    <div>${e.ora ? `<div class="ora">${esc(oraPunto(e.ora))}</div>${e.fine ? `<div class="hint">fino alle ${esc(oraPunto(e.fine))}</div>` : ""}` : `<div class="ora tg">Tutto il<br>giorno</div>`}</div>
+    <div>
+      ${htmlEtichette(e)}
+      ${pend.map(z => `<div><span class="tagb ${z.azione === "elimina" ? "del" : ""}">${z.azione === "elimina" ? "Eliminazione in attesa di approvazione" : "Modifica in attesa di approvazione"}</span></div>`).join("")}
+      <div class="tit">${esc(e.titolo)}</div>
+      ${e.sottotitolo ? `<div class="sub">${esc(e.sottotitolo)}</div>` : ""}
+      ${e.luogo ? `<div class="luogo">${esc(e.luogo)}</div>` : ""}
+      ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}
+      ${cats}${htmlLocandine(e.locandine)}${htmlSovrap(e)}${htmlCompetenza(e)}${htmlAdesioni(e)}
+      <div class="azioni">
+        <button class="btn sec pic" data-az="commenti" data-id="${esc(e.id)}">💬 Commenti${comm.length ? ` (${comm.length})` : ""}</button>
+        ${S.staff ? `<button class="btn sec pic" data-az="modifica" data-id="${esc(e.id)}">Modifica</button>
+        <button class="btn dan pic" data-az="elimina" data-id="${esc(e.id)}">Elimina</button>` : ""}
+      </div>
+      ${aperto ? `<div class="commenti">
+        ${comm.map(c => `<div class="comm"><div class="meta"><b data-uid="${esc(c.uid)}">…</b> · ${esc(quando(c.ts))}
+          ${(S.staff || c.uid === S.uid) ? ` <button class="mini x" data-az="delcomm" data-uid2="${esc(c.uid)}" data-id="${esc(c.id)}">✕</button>` : ""}</div>
+          <div class="note">${esc(c.testo)}</div></div>`).join("") || `<p class="hint">Nessun commento.</p>`}
+        ${(!S.staff && !C().lettoriCommenti) ? "" : S.soloCommenti ? (S.comments ? `<div class="row" style="margin-top:8px"><button class="btn pic" data-az="commshell" data-id="${esc(e.id)}">💬 Commenta questo impegno</button>
+          <span class="hint">Il tuo commento apparirà nei commenti della pagina.</span></div>` : "")
+        : (S.scrive && S.uid) ? `<div class="row" style="margin-top:8px"><textarea id="tc_${esc(e.id)}" placeholder="Scrivi un commento…" style="flex:1;min-height:44px"></textarea>
+          <button class="btn pic" data-az="commenta" data-id="${esc(e.id)}">Invia</button></div>` : ""}
+      </div>` : ""}
+    </div></div>`;
+}
+
+function renderAgenda(m){
+  const oggi = iso(new Date());
+  const lun = lunedi(S.giorno);
+  const giorni = [...Array(7)].map((_, i) => piuGiorni(lun, i));
+  const ev = eventiDel(S.giorno);
+  m.innerHTML = `
+  <div class="row">
+    <button class="btn sec pic" data-az="giorno" data-g="${piuGiorni(S.giorno,-1)}">◀</button>
+    <h1 style="text-transform:capitalize">${esc(dataLunga(S.giorno))}</h1>
+    <button class="btn sec pic" data-az="giorno" data-g="${piuGiorni(S.giorno,1)}">▶</button>
+    <span class="sp"></span>
+    <input type="date" id="scegli" value="${S.giorno}" style="width:auto">
+    ${S.giorno !== oggi ? `<button class="btn sec pic" data-az="giorno" data-g="${oggi}">Oggi</button>` : ""}
+  </div>
+  <div class="week">${giorni.map((g, i) => { const n = S.eventi.filter(e => e.data === g).length;
+    return `<button data-az="giorno" data-g="${g}" class="${g === S.giorno ? "sel" : ""} ${g === oggi ? "oggi" : ""}">${GBREVI[i]}<b>${daIso(g).getDate()}</b><span class="n">${n ? n + " imp." : ""}</span></button>`; }).join("")}</div>
+  <div class="row" style="margin-bottom:14px">
+    ${S.staff ? `${S.admin ? `<button class="btn" data-az="nuovo">+ Nuovo impegno</button> <button class="btn sec" data-az="approvacomm">✓ Approva proposta</button>` : (C().collabProposte ? `<button class="btn" data-az="proponi">+ Proposta</button>` : "")}
+      <a class="btn sec" href="#promemoria">Promemoria WhatsApp</a><span class="sp"></span>
+      <button class="btn sec" data-az="aggiornatutti" title="Mostra a tutti gli utenti collegati che l'agenda è stata aggiornata">⟳ Aggiorna per tutti</button>`
+      : (S.scrive && S.uid && C().lettoriProposte ? `<button class="btn" data-az="proponi">+ Proposta</button>` : "")}
+  </div>
+  ${S.errore ? `<div class="avviso">${esc(S.errore)}</div>` : ""}
+  ${S.categorie.length === 0 && S.staff ? `<div class="avviso">Non ci sono ancora categorie (Partecipanti, Celebra…): aggiungile da <a href="#impostazioni">Impostazioni</a>.</div>` : ""}
+  ${ev.map(htmlEvento).join("") || `<div class="card vuoto">Nessun impegno approvato per questa giornata.</div>`}
+  ${S.staff ? S.bozze.filter(z => z.azione === "nuovo" && z.dati && z.dati.data === S.giorno).map(htmlBozza).join("") : ""}`;
+  $("#scegli").onchange = e => { if (e.target.value) vaiA(e.target.value); };
+}
+
+const TIPI = [{n:"Udienza/incontro",c:"#1f3f7a"},{n:"Riunione istituzionale",c:"#5a3d8a"},{n:"Consiglio/Giunta",c:"#7a1f2b"},{n:"Evento pubblico",c:"#1f6b4a"},{n:"Scuola",c:"#9a4a1f"},{n:"Matrimonio",c:"#a87a1c"},{n:"Stampa",c:"#33383f"},{n:"Segnalazione",c:"#b3261e"}];
+const STATI = { confermato:"Confermato", da_assegnare:"Chi partecipa?", in_attesa:"Da confermare", rinviato:"Rinviato", annullato:"Annullato" };
+const RUOLI = ["Saluti istituzionali","Intervento","Convocazione","Celebrazione","Incontro in sede","Ospite"];
+const colTipo = t => (TIPI.find(x => x.n === t) || {}).c || "var(--mut)";
+const spento = e => e.stato === "annullato" || e.stato === "rinviato";
+function htmlEtichette(e){
+  const r = [];
+  if (e.tipo) r.push(`<span class="tchip" style="color:${colTipo(e.tipo)};border-color:${colTipo(e.tipo)}">${esc(e.tipo)}</span>`);
+  if (e.stato && e.stato !== "confermato") r.push(`<span class="st ${esc(e.stato)}">${esc(STATI[e.stato] || e.stato)}</span>`);
+  if (e.ruolo) r.push(`<span class="tchip">${esc(e.ruolo)}</span>`);
+  if (e.entro && /^\d{4}-\d{2}-\d{2}$/.test(e.entro) && !spento(e)){
+    const d = daIso(e.entro), g = Math.round((d - daIso(iso(new Date()))) / 864e5);
+    r.push(`<span class="st ${g >= 0 && g <= 2 ? "da_assegnare" : "in_attesa"}">Rispondere entro il ${d.getDate()} ${MESI[d.getMonth()]}</span>`);
+  }
+  return r.length ? `<div>${r.join("")}</div>` : "";
+}
+const minuti = o => { const [h, m] = String(o || "0:0").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+const durata = e => e.fine && minuti(e.fine) > minuti(e.ora) ? minuti(e.fine) - minuti(e.ora) : 60;
+function partecipantiDi(e){
+  const p = new Set(e.opzioni || []);
+  S.adesioni.forEach(a => { if (a.eventoId === e.id) p.add("u:" + a.uid); });
+  return p;
+}
+function sovrapposti(e){
+  if (!e.ora || spento(e)) return [];
+  const pe = partecipantiDi(e); if (!pe.size) return [];
+  const a = minuti(e.ora), b = a + durata(e);
+  return S.eventi.filter(x => x.id !== e.id && x.data === e.data && x.ora && !spento(x) &&
+    minuti(x.ora) < b && a < minuti(x.ora) + durata(x) && [...partecipantiDi(x)].some(p => pe.has(p)));
+}
+function nomeOpz(id){ for (const c of S.categorie || []) for (const o of c.opzioni || []) if (o.id === id) return o.nome; return ""; }
+function htmlSovrap(e){
+  const s = sovrapposti(e); if (!s.length) return "";
+  const pe = partecipantiDi(e);
+  const chi = [...new Set(s.flatMap(x => [...partecipantiDi(x)].filter(p => pe.has(p))))].map(p => p.startsWith("u:") ? "stessa persona" : nomeOpz(p)).filter(Boolean);
+  return `<div class="warn">⚠ Si sovrappone con ${s.map(x => `ore ${esc(oraPunto(x.ora))} «${esc(x.titolo)}»`).join(", ")}${chi.length ? ` (${esc(chi.join(", "))})` : ""}</div>`;
+}
+// ---------------------------------------------------------------- sfondi festivi
+const FESTE = [
+  { id:"capodanno", nome:"Capodanno", effetto:"fuochi", dal:"31/12", al:"01/01" },
+  { id:"natale", nome:"Natale", effetto:"neve", dal:"08/12", al:"06/01" },
+  { id:"gerlando", nome:"San Gerlando, patrono di Agrigento", effetto:"gerlando", dal:"25/02", al:"25/02" },
+  { id:"carnevale", nome:"Carnevale", effetto:"coriandoli", mobile:"carnevale" },
+  { id:"donna", nome:"Festa della donna", effetto:"mimose", dal:"08/03", al:"08/03" },
+  { id:"mandorlo", nome:"Mandorlo in fiore", effetto:"petali", dal:"01/03", al:"10/03" },
+  { id:"pasqua", nome:"Pasqua", effetto:"pasqua", mobile:"pasqua" },
+  { id:"liberazione", nome:"Festa della Liberazione", effetto:"tricolore", dal:"25/04", al:"25/04" },
+  { id:"repubblica", nome:"Festa della Repubblica", effetto:"tricolore", dal:"02/06", al:"02/06" },
+  { id:"ferragosto", nome:"Ferragosto", effetto:"onde", dal:"13/08", al:"17/08" },
+  { id:"ognissanti", nome:"Ognissanti", effetto:"luci", dal:"01/11", al:"01/11" },
+  { id:"violenza", nome:"Giornata contro la violenza sulle donne", effetto:"scarpette", dal:"25/11", al:"25/11" }
+];
+const EFFETTI = { fuochi:"Fuochi d'artificio · in movimento", neve:"Fiocchi di neve · in movimento", coriandoli:"Coriandoli · in movimento",
+  petali:"Petali di mandorlo · in movimento", pasqua:"Uova, agnellini e ulivo · statico", tricolore:"Fuochi tricolore · in movimento", onde:"Onde del mare · in movimento",
+  mimose:"Rametti di mimosa · in movimento", scarpette:"Scarpette rosse e nastro · statico",
+  luci:"Luci dorate che salgono · in movimento", gerlando:"Mitra, pastorale e lampada votiva · statico" };
+function pasquaDi(y){
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mese = Math.floor((h + l - 7 * m + 114) / 31), giorno = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mese - 1, giorno);
+}
+const ggmm = d => `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;
+const sposta = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+function rangeMobile(tipo, y){
+  const p = pasquaDi(y);
+  return tipo === "carnevale" ? [sposta(p, -52), sposta(p, -47)] : [sposta(p, -3), sposta(p, 1)];
+}
+const mmgg = s => { const m = String(s || "").match(/^(\d{1,2})\/(\d{1,2})$/); return m ? (+m[2]) * 100 + (+m[1]) : null; };
+function inFesta(f, cfg, d){
+  if (f.mobile){
+    const [a, b] = rangeMobile(f.mobile, d.getFullYear());
+    const t = iso(d); return t >= iso(a) && t <= iso(b);
+  }
+  const da = mmgg(cfg.dal || f.dal), al = mmgg(cfg.al || f.al), x = (d.getMonth() + 1) * 100 + d.getDate();
+  if (da === null || al === null) return false;
+  return da <= al ? (x >= da && x <= al) : (x >= da || x <= al);
+}
+function festaAttiva(){
+  if (S.festaPreview) return FESTE.find(f => f.id === S.festaPreview) || null;
+  const fc = C().feste || {};
+  if (fc.attivo === false) return null;
+  const oggi = new Date();
+  return FESTE.find(f => { const x = (fc.f || {})[f.id] || {}; return x.on !== false && inFesta(f, x, oggi); }) || null;
+}
+const FX = { cv:null, ctx:null, raf:0, p:[], razzi:[], tipo:null, key:undefined, t:0, w:0, h:0, k:1, statico:false };
+function fxScuro(){ const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); }
+function fermaFesta(){ cancelAnimationFrame(FX.raf); FX.raf = 0; if (FX.cv) FX.cv.remove(); FX.cv = null; FX.p = []; FX.razzi = []; }
+function avviaFesta(forza){
+  const f = festaAttiva();
+  let spento = false; try { spento = localStorage.getItem("agenda_nofeste") === "1" && !S.festaPreview; } catch(e){}
+  const int = (C().feste || {}).intensita || "media";
+  const key = f ? f.id + ":" + int + ":" + spento : "";
+  const btn = $("#fxoff");
+  if (btn){ btn.classList.toggle("hidden", !f); if (f){ const t = spento ? `Mostra lo sfondo di ${f.nome}` : `Nascondi lo sfondo di ${f.nome}`; btn.title = t; btn.setAttribute("aria-label", t); btn.classList.toggle("off", spento); } }
+  if (key === FX.key && !forza) return;
+  FX.key = key; fermaFesta();
+  if (!f || spento) return;
+  FX.tipo = f.effetto; FX.k = { leggera:.5, media:1, intensa:1.8 }[int] || 1;
+  FX.cv = document.createElement("canvas"); FX.cv.id = "fx"; FX.cv.setAttribute("aria-hidden", "true");
+  document.body.prepend(FX.cv); FX.ctx = FX.cv.getContext("2d");
+  FX.statico = !!STATICI[FX.tipo] || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  fxDimensiona();
+  if (FX.statico){ if (STATICI[FX.tipo]) STATICI[FX.tipo](); else { for (let i = 0; i < 3; i++) fxPasso(); } }
+  else { const giro = () => { if (!document.hidden) fxPasso(); FX.raf = requestAnimationFrame(giro); }; FX.raf = requestAnimationFrame(giro); }
+}
+function fxDimensiona(){
+  if (!FX.cv) return;
+  const r = Math.min(devicePixelRatio || 1, 2);
+  FX.w = innerWidth; FX.h = innerHeight;
+  FX.cv.width = FX.w * r; FX.cv.height = FX.h * r; FX.ctx.setTransform(r, 0, 0, r, 0, 0);
+  const n = Math.round(FX.w * FX.h / 16000 * FX.k);
+  const R = Math.random;
+  const pal = ["#e63946","#f4a261","#2a9d8f","#e9c46a","#457b9d","#9b5de5","#f15bb5","#00bbf9"];
+  FX.p = [];
+  if (FX.tipo === "neve") for (let i = 0; i < n * 1.4; i++) FX.p.push({ x:R()*FX.w, y:R()*FX.h, r:1 + R()*3.2, vy:.35 + R()*1.1, f:R()*6.28 });
+  if (FX.tipo === "coriandoli") for (let i = 0; i < n; i++) FX.p.push({ x:R()*FX.w, y:R()*FX.h, w:5 + R()*6, h:3 + R()*4, vy:.8 + R()*1.6, a:R()*6.28, va:(R() - .5) * .2, c:pal[i % pal.length], f:R()*6.28 });
+  if (FX.tipo === "petali") for (let i = 0; i < n * .8; i++) FX.p.push({ x:R()*FX.w, y:R()*FX.h, w:4 + R()*4, vy:.4 + R()*.9, a:R()*6.28, va:(R() - .5) * .06, c:R() < .5 ? "#f7c6d9" : "#fbe3ec", f:R()*6.28 });
+  if (FX.tipo === "mimose") for (let i = 0; i < n * .5; i++) FX.p.push({ x:R()*FX.w, y:R()*FX.h, r:4 + R()*4, vy:.3 + R()*.7, a:R()*6.28, va:(R() - .5) * .03, f:R()*6.28 });
+  if (FX.tipo === "luci") for (let i = 0; i < n * .6; i++) FX.p.push({ x:R()*FX.w, y:R()*FX.h, r:2 + R()*3, vy:-(.15 + R()*.4), f:R()*6.28 });
+  if (FX.statico && STATICI[FX.tipo]) STATICI[FX.tipo]();
+}
+function fxPasso(){
+  const g = FX.ctx, W = FX.w, H = FX.h, t = ++FX.t, R = Math.random;
+  g.clearRect(0, 0, W, H);
+  if (FX.tipo === "neve"){
+    g.fillStyle = fxScuro() ? "rgba(255,255,255,.85)" : "rgba(120,160,200,.55)";
+    for (const p of FX.p){
+      p.y += p.vy; p.x += Math.sin(t * .01 + p.f) * .5;
+      if (p.y > H + 5){ p.y = -5; p.x = R() * W; }
+      g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
+    }
+  } else if (FX.tipo === "coriandoli" || FX.tipo === "petali"){
+    for (const p of FX.p){
+      p.y += p.vy; p.a += p.va; p.x += Math.sin(t * .015 + p.f) * (FX.tipo === "petali" ? .9 : .6);
+      if (p.y > H + 10){ p.y = -10; p.x = R() * W; }
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, Math.cos(t * .05 + p.f));
+      g.fillStyle = p.c; g.globalAlpha = FX.tipo === "petali" ? .9 : .75;
+      if (FX.tipo === "petali"){ g.beginPath(); g.ellipse(0, 0, p.w, p.w * .55, 0, 0, 6.283); g.fill(); }
+      else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      g.restore();
+    }
+  } else if (FX.tipo === "luci"){
+    for (const p of FX.p){
+      p.y += p.vy; p.x += Math.sin(t * .008 + p.f) * .3;
+      if (p.y < -12){ p.y = H + 12; p.x = R() * W; }
+      const a = .3 + .3 * Math.sin(t * .03 + p.f);
+      g.fillStyle = `rgba(224,165,38,${(a * .35).toFixed(3)})`; g.beginPath(); g.arc(p.x, p.y, p.r * 3, 0, 6.283); g.fill();
+      g.fillStyle = `rgba(240,190,70,${(a + .2).toFixed(3)})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
+    }
+  } else if (FX.tipo === "mimose"){
+    for (const p of FX.p){
+      p.y += p.vy; p.a += p.va; p.x += Math.sin(t * .012 + p.f) * .6;
+      if (p.y > H + 20){ p.y = -20; p.x = R() * W; }
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a);
+      g.fillStyle = "#7da35a"; g.beginPath(); g.ellipse(p.r * 1.6, 0, p.r * 1.4, p.r * .35, .4, 0, 6.283); g.fill();
+      g.fillStyle = "#f2c418";
+      for (const [dx, dy] of [[0,0],[p.r*.9,-p.r*.5],[-p.r*.8,-p.r*.6],[p.r*.2,p.r*.9],[-p.r*.9,p.r*.5]]){ g.beginPath(); g.arc(dx, dy, p.r * .55, 0, 6.283); g.fill(); }
+      g.restore();
+    }
+  } else if (FX.tipo === "fuochi" || FX.tipo === "tricolore"){
+    const tri = ["#009246", fxScuro() ? "#ffffff" : "#b9b9b9", "#ce2b37"];
+    if (R() < .025 * FX.k || !FX.razzi.length) FX.razzi.push({ x:W * (.15 + R() * .7), y:H, vy:-(H * .011 + R() * 3), ty:H * (.12 + R() * .35), c:R() });
+    for (const r of FX.razzi){
+      if (r.fatto) continue;
+      r.y += r.vy; r.vy *= .985;
+      g.fillStyle = "rgba(255,200,120,.8)"; g.fillRect(r.x - 1, r.y, 2, 6);
+      if (r.y <= r.ty || r.vy > -1){
+        r.fatto = true;
+        const n = 50 + Math.round(R() * 40), hue = Math.round(r.c * 360);
+        for (let i = 0; i < n; i++){
+          const a = 6.283 * i / n, v = 1.2 + R() * 2.6;
+          FX.p.push({ x:r.x, y:r.y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, vita:1, c: FX.tipo === "tricolore" ? tri[i % 3] : `hsl(${(hue + R() * 40) % 360} 90% 58%)` });
+        }
+      }
+    }
+    FX.razzi = FX.razzi.filter(r => !r.fatto);
+    for (const p of FX.p){
+      p.x += p.vx; p.y += p.vy; p.vy += .035; p.vx *= .985; p.vita -= .012;
+      g.globalAlpha = Math.max(p.vita, 0); g.fillStyle = p.c;
+      g.beginPath(); g.arc(p.x, p.y, 2, 0, 6.283); g.fill();
+    }
+    g.globalAlpha = 1;
+    FX.p = FX.p.filter(p => p.vita > 0);
+  } else if (FX.tipo === "onde"){
+    const strati = [[.20, 18, .012, .9, "rgba(40,140,200,.16)"], [.15, 14, .016, 1.4, "rgba(30,110,180,.20)"], [.10, 10, .02, 2, "rgba(20,90,160,.24)"]];
+    g.fillStyle = "rgba(255,196,60,.25)"; g.beginPath(); g.arc(W * .85, H * .2, Math.min(W, H) * .07, 0, 6.283); g.fill();
+    for (const [base, amp, kk, vel, col] of strati){
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W + 10; x += 10) g.lineTo(x, H - H * base - Math.sin(x * kk + t * .02 * vel) * amp * FX.k - Math.sin(x * kk * 2.3 + t * .013 * vel) * amp * .4);
+      g.lineTo(W, H); g.closePath(); g.fill();
+    }
+  }
+}
+function fxPasqua(){
+  const g = FX.ctx, W = FX.w, H = FX.h;
+  let s = 20260405; const R = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  g.clearRect(0, 0, W, H); g.globalAlpha = .4;
+  const col = ["#f6c8d6","#c7e3f6","#fbe7a6","#cdeccd","#dcd0f4"];
+  const n = Math.round(W * H / 60000 * FX.k) + 6;
+  for (let i = 0; i < n; i++){
+    const x = R() * W, y = R() * H, tipo = i % 5;
+    g.save(); g.translate(x, y); g.rotate((R() - .5) * .8);
+    if (tipo === 4){
+      g.fillStyle = "#ffffff"; g.strokeStyle = "#cfc8bd"; g.lineWidth = 1.5;
+      for (const [cx, cy, r] of [[-12,0,9],[-2,-5,10],[9,-2,9],[0,5,9],[-10,6,7],[10,6,7]]){ g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.fill(); g.stroke(); }
+      g.fillStyle = "#5b524a"; g.beginPath(); g.ellipse(19, -6, 6, 5, .3, 0, 6.283); g.fill();
+      g.fillRect(-9, 12, 3, 9); g.fillRect(5, 12, 3, 9);
+    } else if (tipo === 3){
+      g.strokeStyle = "#7a8a4a"; g.lineWidth = 2; g.beginPath(); g.moveTo(-22, 0); g.lineTo(22, 0); g.stroke();
+      g.fillStyle = "#8fa05a";
+      for (let j = -18; j <= 18; j += 9){ g.beginPath(); g.ellipse(j, -5, 7, 2.6, -.5, 0, 6.283); g.fill(); g.beginPath(); g.ellipse(j + 4, 5, 7, 2.6, .5, 0, 6.283); g.fill(); }
+    } else {
+      const c = col[(i + tipo) % col.length];
+      g.fillStyle = c; g.beginPath(); g.ellipse(0, 0, 13, 17, 0, 0, 6.283); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2; g.beginPath();
+      for (let j = -12; j <= 12; j += 4) g.lineTo(j, (j / 4) % 2 ? -2 : 2); g.stroke();
+      g.beginPath(); g.arc(-5, 8, 1.8, 0, 6.283); g.arc(5, 8, 1.8, 0, 6.283); g.fillStyle = "#fff"; g.fill();
+    }
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+function fxScarpette(){
+  const g = FX.ctx, W = FX.w, H = FX.h;
+  let s = 20261125; const R = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  g.clearRect(0, 0, W, H); g.globalAlpha = .35;
+  const n = Math.round(W * H / 90000 * FX.k) + 4;
+  for (let i = 0; i < n; i++){
+    const x = R() * W, y = R() * H;
+    g.save(); g.translate(x, y); g.rotate((R() - .5) * .5); g.scale(1.3, 1.3);
+    if (i % 4 === 3){
+      g.strokeStyle = "#b3122e"; g.lineWidth = 5; g.lineCap = "round";
+      g.beginPath(); g.moveTo(-8, 18); g.bezierCurveTo(-8, -6, 8, -14, 0, -18); g.bezierCurveTo(-8, -14, 8, -6, 8, 18); g.stroke();
+    } else {
+      g.fillStyle = "#c1121f";
+      g.beginPath(); g.moveTo(-16, -8); g.lineTo(-12, -8); g.quadraticCurveTo(-6, 0, 4, 1); g.quadraticCurveTo(15, 3, 17, 12);
+      g.quadraticCurveTo(17, 16, 12, 16); g.lineTo(2, 16); g.quadraticCurveTo(-6, 15, -14, 4); g.lineTo(-16, 4); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(-16, 4); g.lineTo(-12, 4); g.lineTo(-13, 16); g.lineTo(-15, 16); g.closePath(); g.fill();
+      g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(-2, 3, 5, 1.5, .25, 0, 6.283); g.fill();
+    }
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+function fxGerlando(){
+  const g = FX.ctx, W = FX.w, H = FX.h;
+  let s = 20270225; const R = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  g.clearRect(0, 0, W, H); g.globalAlpha = .33;
+  const oro = "#b8892d", rosso = "#9c2b3a";
+  const n = Math.round(W * H / 80000 * FX.k) + 5;
+  for (let i = 0; i < n; i++){
+    const x = R() * W, y = R() * H, tipo = i % 3;
+    g.save(); g.translate(x, y); g.rotate((R() - .5) * .3); g.scale(1.3, 1.3);
+    if (tipo === 0){
+      g.fillStyle = oro; g.beginPath(); g.moveTo(-10, 14); g.lineTo(-10, -4); g.lineTo(0, -18); g.lineTo(10, -4); g.lineTo(10, 14); g.closePath(); g.fill();
+      g.fillStyle = rosso; g.fillRect(-2, -15, 4, 29); g.fillRect(-10, 4, 20, 4);
+      g.fillRect(-8, 14, 3, 10); g.fillRect(5, 14, 3, 10);
+    } else if (tipo === 1){
+      g.strokeStyle = oro; g.lineWidth = 3; g.lineCap = "round";
+      g.beginPath(); g.moveTo(0, 30); g.lineTo(0, -14); g.stroke();
+      g.beginPath(); g.arc(7, -14, 7, Math.PI, 2 * Math.PI); g.arc(10, -14, 4, 0, Math.PI); g.stroke();
+      g.fillStyle = oro; g.fillRect(-3, -4, 6, 4);
+    } else {
+      g.fillStyle = oro; g.beginPath(); g.ellipse(0, 6, 14, 6, 0, 0, 6.283); g.fill();
+      g.beginPath(); g.moveTo(10, 3); g.lineTo(20, 0); g.lineTo(12, 8); g.closePath(); g.fill();
+      g.strokeStyle = oro; g.lineWidth = 2.5; g.beginPath(); g.arc(-15, 5, 5, Math.PI * .5, Math.PI * 1.5); g.stroke();
+      g.fillStyle = "#f4a030"; g.beginPath(); g.ellipse(19, -6, 3, 7, .15, 0, 6.283); g.fill();
+    }
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+const STATICI = { pasqua: fxPasqua, scarpette: fxScarpette, gerlando: fxGerlando };
+addEventListener("resize", () => { if (FX.cv){ fxDimensiona(); if (FX.statico && !STATICI[FX.tipo]) fxPasso(); } });
+function htmlFeste(c){
+  const fc = c.feste || {}, ff = fc.f || {}, y = new Date().getFullYear();
+  return `<div class="card"><h2>Sfondi festivi</h2>
+    <p class="hint">Nei giorni di festa lo sfondo dell'agenda si anima dietro gli impegni. Chi non lo vuole può nasconderlo per sé con il pulsante in basso a sinistra. Chi ha attivato la riduzione del movimento sul dispositivo vede lo sfondo fermo.</p>
+    <label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="fs_attivo" ${fc.attivo !== false ? "checked" : ""}> <b>Attiva gli sfondi festivi</b></label>
+    <label for="fs_int">Intensità</label><select id="fs_int" style="width:auto">${[["leggera","Leggera"],["media","Media"],["intensa","Intensa"]].map(([k,t]) => `<option value="${k}" ${(fc.intensita || "media") === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <div style="overflow-x:auto;margin-top:14px"><table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead><tr style="text-align:left;color:var(--mut)"><th style="padding:6px">Attiva</th><th>Festività</th><th>Sfondo</th><th>Dal (gg/mm)</th><th>Al (gg/mm)</th><th></th></tr></thead><tbody>
+      ${FESTE.map(f => { const x = ff[f.id] || {}; const r = f.mobile ? rangeMobile(f.mobile, y) : null;
+        return `<tr style="border-top:1px solid var(--line)">
+        <td style="padding:6px"><input type="checkbox" id="fs_on_${f.id}" ${x.on !== false ? "checked" : ""} aria-label="Attiva ${esc(f.nome)}"></td>
+        <td><b>${esc(f.nome)}</b></td><td>${esc(EFFETTI[f.effetto])}</td>
+        ${r ? `<td colspan="2" class="hint">${ggmm(r[0])} – ${ggmm(r[1])} nel ${y} (calcolato ogni anno)</td>`
+          : `<td><input type="text" id="fs_dal_${f.id}" value="${esc(x.dal || f.dal)}" style="width:76px"></td><td><input type="text" id="fs_al_${f.id}" value="${esc(x.al || f.al)}" style="width:76px"></td>`}
+        <td><button class="btn sec pic" data-az="fxprova" data-f="${f.id}">Anteprima</button></td></tr>`; }).join("")}
+    </tbody></table></div>
+    <div class="row" style="margin-top:14px"><button class="btn" data-az="salvafeste">Salva</button>
+      ${S.festaPreview ? `<button class="btn sec" data-az="fxprova" data-f="">Ferma l'anteprima</button>` : ""}</div></div>`;
+}
+
+// parole chiave delle deleghe: suggeriscono l'assessore competente per gli impegni senza partecipante
+const COMPETENZE = {
+  o_riccobene: /rifiut|idric|acqua|ambient|cimiter|igiene|sanit|legambiente|aica|srr|derattizz|ecolog/i,
+  o_lala: /social|pari opportunit|famigli|inclusion|animal|volontariat|disabil|anzian|caritas|donne|violenza|terzo settore/i,
+  o_sciortino: /urbanist|prg|toponomast|edilizia scolastica|centro storico|rigenerazion|architett|urban center|geometri|ingegneri/i,
+  o_micciche: /lavori pubblici|manutenzion|infrastrutt|trasport|energ|pums|pudm|strad|mobilit|cantier/i,
+  o_barba: /scuol|istruzion|liceo|istituto|\bi\.\s?c\.|studenti|tradizion|folk|consumator|sport|calcio|pallavol|fipav|stadio|palestra|camminata|maratona|coni\b/i,
+  o_cipolla: /digital|informatic|suap|commerc|artigian|mercat|agricol|elettoral|anagraf|giovan|impres|confcommercio/i,
+  o_rumolo: /pianificazione strategica|comunitar|fondi|pnrr|europe|sviluppo economico|progettazion/i,
+  o_trano: /bilancio|patrimonio|tribut|personale|concorso|selezione interna/i,
+  o_lopiparo: /legal|tribunale|trasparenz|anticorruzion|polizia|sicurezza|protezione civile|decoro|verde pubblico|carabinieri|prefett|questur|vigili|partecipat/i
+};
+function competenti(e){
+  const t = `${e.titolo} ${e.sottotitolo || ""} ${e.note || ""}`;
+  return elencoPart().filter(o => COMPETENZE[o.id] && COMPETENZE[o.id].test(t)).slice(0, 2);
+}
+function htmlCompetenza(e){
+  if (spento(e) || e.data < iso(new Date())) return "";
+  const haAss = (e.opzioni || []).some(id => id !== "o_sindaco" && COMPETENZE[id]);
+  if (e.stato !== "da_assegnare" && (haAss || (e.opzioni || []).includes("o_sindaco"))) return "";
+  const c = competenti(e); if (!c.length) return "";
+  return `<div class="hint" style="margin-top:6px">Per delega potrebbe andare: ${c.map(o => `<b>${esc(o.nome)}</b> (${esc(String(o.delega || "").split(" - ")[0])})`).join(" o ")}</div>`;
+}
+function htmlAdesioni(e){
+  const l = S.adesioni.filter(a => a.eventoId === e.id);
+  const mia = l.some(a => a.uid === S.uid);
+  const puo = S.uid && !S.soloCommenti && !spento(e) && (e.stato === "da_assegnare" || l.length || e.data >= iso(new Date()));
+  if (!l.length && !puo) return "";
+  return `<div class="ades">${l.length ? `<span class="chiplab">Ci va:</span>${l.map(a => `<span class="chip" data-uid="${esc(a.uid)}">…</span>`).join("")}`
+    : (e.stato === "da_assegnare" ? `<span class="chiplab">Nessuno ha ancora dato la disponibilità.</span>` : "")}
+    ${puo ? (mia ? `<button class="mini" data-az="nonvado" data-id="${esc(e.id)}">Non vado più</button>` : `<button class="btn sec pic" data-az="vado" data-id="${esc(e.id)}">✋ Vado io</button>`) : ""}</div>`;
+}
+function elencoPart(){ return ((S.categorie || []).find(c => /partecip/i.test(c.nome)) || { opzioni:[] }).opzioni || []; }
+function opzPart(sel){
+  return `<option value="">Tutti i partecipanti</option>${elencoPart().map(o => `<option value="${esc(o.id)}" ${sel === o.id ? "selected" : ""}>${esc(o.nome)}${o.delega ? " – " + esc(String(o.delega).split(" - ")[0]) : ""}</option>`).join("")}${S.uid ? `<option value="u:${esc(S.uid)}" ${sel === "u:" + S.uid ? "selected" : ""}>Dove vado io</option>` : ""}`;
+}
+function filtrati(){
+  const f = S.fl, oggi = iso(new Date()), q = f.q.trim().toLowerCase();
+  return S.eventi.filter(e => {
+    if (f.periodo === "prossimi" && e.data < oggi) return false;
+    if (f.periodo === "passati" && e.data >= oggi) return false;
+    if (f.tipo && (e.tipo || "") !== f.tipo) return false;
+    if (f.stato === "scadenze"){ if (!e.entro || e.entro < oggi || spento(e)) return false; }
+    else if (f.stato === "sovrap"){ if (!sovrapposti(e).length) return false; }
+    else if (f.stato && (e.stato || "confermato") !== f.stato) return false;
+    if (f.part && !partecipantiDi(e).has(f.part)) return false;
+    if (q && !`${e.titolo} ${e.sottotitolo || ""} ${e.luogo || ""} ${e.note || ""}`.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => {
+    const ka = a.data + (a.ora || "99"), kb = b.data + (b.ora || "99");
+    return f.periodo === "passati" ? kb.localeCompare(ka) : ka.localeCompare(kb);
+  });
+}
+function renderElenco(m){
+  const f = S.fl, oggi = iso(new Date());
+  const l = filtrati();
+  const fut = S.eventi.filter(e => e.data >= oggi);
+  const nDa = fut.filter(e => e.stato === "da_assegnare").length;
+  const nSc = fut.filter(e => e.entro && e.entro >= oggi && !spento(e)).length;
+  const nSv = fut.filter(e => sovrapposti(e).length).length;
+  let ultimo = "", corpo = "";
+  for (const e of l.slice(0, 300)){
+    if (e.data !== ultimo){ corpo += `<div class="gh">${esc(dataLunga(e.data))}</div>`; ultimo = e.data; }
+    const ad = S.adesioni.filter(a => a.eventoId === e.id);
+    corpo += `<div class="li ${spento(e) ? "ann" : ""}" data-az="apri" data-g="${esc(e.data)}">
+      <div class="ora" style="font-size:15px">${e.ora ? esc(oraPunto(e.ora)) : "—"}</div>
+      <div>${htmlEtichette(e)}<div class="tit">${esc(e.titolo)}</div>
+      ${e.sottotitolo ? `<div class="sub">${esc(e.sottotitolo)}</div>` : ""}
+      ${e.luogo ? `<div class="luogo">${esc(e.luogo)}</div>` : ""}
+      ${categorieDi(e).map(c => `<div class="chips">${c.mostraNome ? `<span class="chiplab">${esc(c.nome)}:</span>` : ""}${c.opzioni.map(o => `<span class="chip">${esc(o)}</span>`).join("")}</div>`).join("")}
+      ${ad.length ? `<div class="chips"><span class="chiplab">Ci va:</span>${ad.map(a => `<span class="chip" data-uid="${esc(a.uid)}">…</span>`).join("")}</div>` : ""}
+      ${sovrapposti(e).length ? `<div class="warn">⚠ Sovrapposizione</div>` : ""}${htmlCompetenza(e)}</div></div>`;
+  }
+  const qb = (t, o) => `<button class="btn sec pic" data-az="quick" data-f='${JSON.stringify(o)}'>${t}</button>`;
+  m.innerHTML = `<div class="row"><h1>Elenco impegni</h1><span class="sp"></span><span class="hint">${l.length} impegni</span></div>
+  <div class="filtri">
+    <input type="text" id="fl_q" placeholder="Cerca titolo, luogo, note…" value="${esc(f.q)}">
+    <select id="fl_periodo">${[["prossimi","Da oggi in poi"],["passati","Passati"],["tutti","Tutto il periodo"]].map(([k,t]) => `<option value="${k}" ${f.periodo === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <select id="fl_tipo"><option value="">Tutti i tipi</option>${TIPI.map(t => `<option ${f.tipo === t.n ? "selected" : ""}>${esc(t.n)}</option>`).join("")}</select>
+    <select id="fl_part">${opzPart(f.part)}</select>
+    <select id="fl_stato"><option value="">Tutti gli stati</option>${Object.entries(STATI).map(([k,t]) => `<option value="${k}" ${f.stato === k ? "selected" : ""}>${esc(t)}</option>`).join("")}
+      <option value="scadenze" ${f.stato === "scadenze" ? "selected" : ""}>Con risposta da dare</option><option value="sovrap" ${f.stato === "sovrap" ? "selected" : ""}>Sovrapposizioni</option></select>
+  </div>
+  <div class="quick">
+    ${qb(`Chi partecipa? (${nDa})`, { stato:"da_assegnare", periodo:"prossimi" })}
+    ${qb(`Risposte da dare (${nSc})`, { stato:"scadenze", periodo:"prossimi" })}
+    ${qb(`Sovrapposizioni (${nSv})`, { stato:"sovrap", periodo:"prossimi" })}
+    ${qb("Azzera filtri", { stato:"", tipo:"", part:"", q:"", periodo:"prossimi" })}
+  </div>
+  <div class="card">${corpo || `<div class="vuoto">Nessun impegno con questi filtri.</div>`}
+  ${l.length > 300 ? `<p class="hint">Sono mostrati i primi 300: restringi i filtri per vedere gli altri.</p>` : ""}</div>`;
+  const q = $("#fl_q");
+  q.oninput = e => { S.fl.q = e.target.value; clearTimeout(S._flt); S._flt = setTimeout(() => { S._flq = true; render(); }, 300); };
+  if (S._flq){ S._flq = false; q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  ["periodo","tipo","part","stato"].forEach(k => $("#fl_" + k).onchange = e => { S.fl[k] = e.target.value; render(); });
+}
+function renderMese(m){
+  const oggi = iso(new Date()), f = S.fl;
+  const ms = S.mese || S.giorno.slice(0, 7);
+  const [y, mo] = ms.split("-").map(Number);
+  const inizio = lunedi(ms + "-01");
+  const prec = iso(new Date(y, mo - 2, 1)).slice(0, 7), succ = iso(new Date(y, mo, 1)).slice(0, 7);
+  const celle = [...Array(42)].map((_, i) => piuGiorni(inizio, i));
+  const n = celle[35].slice(0, 7) === ms ? 42 : 35;
+  m.innerHTML = `<div class="row">
+    <button class="btn sec pic" data-az="mesenav" data-m="${prec}" aria-label="Mese precedente">◀</button>
+    <h1 style="text-transform:capitalize">${MESI[mo - 1]} ${y}</h1>
+    <button class="btn sec pic" data-az="mesenav" data-m="${succ}" aria-label="Mese successivo">▶</button><span class="sp"></span>
+    ${ms !== oggi.slice(0, 7) ? `<button class="btn sec pic" data-az="mesenav" data-m="${oggi.slice(0, 7)}">Mese corrente</button>` : ""}
+    <select id="ms_part" style="width:auto">${opzPart(f.part)}</select>
+  </div>
+  <div class="chips" style="margin:10px 0">${TIPI.map(t => `<button class="tchip" data-az="quick" data-f='${JSON.stringify({ tipo: f.tipo === t.n ? "" : t.n })}' style="cursor:pointer;color:${t.c};border-color:${t.c};${f.tipo === t.n ? "background:" + t.c + ";color:#fff" : ""}">${esc(t.n)}</button>`).join("")}</div>
+  <div class="mese">${GBREVI.map(g => `<div class="h">${g}</div>`).join("")}
+  ${celle.slice(0, n).map(g => { const ev = eventiDel(g).filter(e => (!f.part || partecipantiDi(e).has(f.part)) && (!f.tipo || e.tipo === f.tipo));
+    const sv = ev.some(e => sovrapposti(e).length);
+    return `<button data-az="apri" data-g="${g}" class="${g.slice(0, 7) !== ms ? "fuori" : ""} ${g === oggi ? "oggi" : ""}">
+      <span class="d">${daIso(g).getDate()}${sv ? ` <span style="color:var(--err)" title="Sovrapposizione">⚠</span>` : ""}</span>${ev.length ? `<span class="n">${ev.length} imp.</span>` : ""}
+      ${ev.slice(0, 3).map(e => `<span class="e ${spento(e) ? "ann" : ""}" style="border-left-color:${colTipo(e.tipo)}">${e.ora ? esc(oraPunto(e.ora)) + " " : ""}${esc(e.titolo)}</span>`).join("")}
+      ${ev.length > 3 ? `<span class="piu">+${ev.length - 3} altri</span>` : ""}</button>`; }).join("")}</div>`;
+  $("#ms_part").onchange = e => { S.fl.part = e.target.value; render(); };
+}
+
+function renderProposte(m){
+  let lista = tutteProposte();
+  if (S.staff && S.filtro !== "tutte") lista = lista.filter(p => p.stato === S.filtro);
+  const ET = { in_attesa:"In attesa", accettata:"Accettata", respinta:"Rifiutata" };
+  m.innerHTML = `
+  <div class="row"><h1>${S.staff ? "Proposte dei lettori" : "Le mie proposte"}</h1><span class="sp"></span>
+    ${!S.admin && S.scrive && S.uid && (S.collab ? C().collabProposte : C().lettoriProposte) ? `<button class="btn" data-az="proponi">+ Nuova proposta</button>` : ""}</div>
+  ${S.admin ? `<div class="card" style="border:2px solid var(--oro)"><div class="row"><div style="flex:1"><b>Proposta arrivata come commento?</b>
+    <div class="hint">Le proposte dei lettori arrivano qui sotto in automatico quando hai l'agenda aperta. Se un lettore l'ha inviata come commento (la «P»), copia il testo e premi il pulsante.</div></div>
+    <button class="btn" data-az="approvacomm">✓ Approva e inserisci in agenda</button></div></div>` : ""}
+  ${S.staff ? `<div class="tabs">${[["in_attesa","In attesa"],["accettata","Accettate"],["respinta","Rifiutate"],["tutte","Tutte"]].map(([k,l]) =>
+    `<button data-az="filtro" data-f="${k}" class="${S.filtro === k ? "sel" : ""}">${l}</button>`).join("")}</div>` : `<p class="hint">Le proposte vengono inviate agli amministratori, che decidono se inserirle in agenda.</p>`}
+  ${lista.map(p => `<div class="card">
+    <div class="row"><span class="stato ${esc(p.stato)}">${ET[p.stato] || ""}</span>
+      <span class="hint">da <b data-uid="${esc(p.uid)}">…</b> · inviata il ${esc(quando(p.creato))}</span></div>
+    <div style="margin-top:8px;font-weight:600;text-transform:capitalize">${esc(dataLunga(p.data))}${p.ora ? " · ore " + esc(oraPunto(p.ora)) : ""}</div>
+    <div class="tit">${esc(p.titolo)}</div>
+    ${p.sottotitolo ? `<div class="sub">${esc(p.sottotitolo)}</div>` : ""}
+    ${p.luogo ? `<div class="luogo">${esc(p.luogo)}</div>` : ""}
+    ${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}
+    ${htmlLocandine(p.locandine)}
+    ${p.risposta ? `<p class="hint"><b>Risposta:</b> ${esc(p.risposta)}</p>` : ""}
+    ${p.stato === "accettata" && p.data ? `<p><a href="#agenda" data-az="giorno" data-g="${esc(p.data)}">Vedi in agenda →</a></p>` : ""}
+    ${p.stato === "in_attesa" ? `<div class="azioni">
+      ${S.staff ? `${S.admin ? `<button class="btn pic" data-az="approvadir" data-uid2="${esc(p.uid)}" data-id="${esc(p.id)}">✓ Approva</button>` : ""}
+        <button class="btn sec pic" data-az="accetta" data-uid2="${esc(p.uid)}" data-id="${esc(p.id)}">Modifica${S.admin ? " e approva" : ""}</button>
+        <input type="text" id="mot_${esc(p.id)}" placeholder="Motivo (facoltativo)" style="width:220px">
+        <button class="btn dan pic" data-az="respingi" data-uid2="${esc(p.uid)}" data-id="${esc(p.id)}">Rifiuta</button>`
+      : (p.uid === S.uid ? `<button class="btn dan pic" data-az="ritira" data-id="${esc(p.id)}">Ritira</button>` : "")}
+    </div>` : ""}
+  </div>`).join("") || `<div class="card vuoto">Nessuna proposta.</div>`}`;
+}
+
+function renderPromemoria(m){
+  const ev = eventiDel(S.giorno);
+  const testo = testoPromemoria(S.giorno, ev, S.aggiornamento);
+  const locs = ev.flatMap(e => (e.locandine || []).map(l => ({ e, l })));
+  m.innerHTML = `
+  <h1>Promemoria WhatsApp</h1>
+  <div class="card row" style="margin-top:12px">
+    <input type="date" id="scegli" value="${S.giorno}" style="width:auto">
+    <label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="agg" ${S.aggiornamento ? "checked" : ""}> Segna come AGGIORNAMENTO</label>
+  </div>
+  ${ev.length ? `<div class="card">
+    <pre class="wa" id="testo">${esc(testo)}</pre>
+    <div class="azioni">
+      <button class="btn" data-az="copia">📋 Copia testo</button>
+      <a class="btn sec" href="https://wa.me/?text=${encodeURIComponent(testo)}" target="_blank" rel="noopener">Apri in WhatsApp</a>
+    </div>
+    <p class="hint">In WhatsApp gli asterischi diventano grassetto e i trattini bassi corsivo.</p>
+  </div>
+  ${locs.length ? `<div class="card"><h2>Locandine da inoltrare</h2>${locs.map(({e,l}) =>
+    `<div style="margin-bottom:6px"><b>${esc(e.titolo)}</b> – <a href="${blob(esc(l.id))}" target="_blank" rel="noopener">apri la locandina</a></div>`).join("")}</div>` : ""}`
+  : `<div class="card vuoto">Nessun impegno in questa data.</div>`}`;
+  $("#scegli").onchange = e => { if (e.target.value) vaiA(e.target.value); };
+  $("#agg").onchange = e => { S.aggiornamento = e.target.checked; render(); };
+}
+
+let SEZ = "generale";
+function renderImpostazioni(m){
+  const c = Object.assign(C(), S.confBozza || {});
+  const tabs = [["generale","Generale"],["permessi","Permessi"],["categorie","Categorie e opzioni"],["sale","Sale"],["gestori","Chi conferma"],["feste","Sfondi festivi"],["manutenzione","Manutenzione"],["accessi","Membri"]];
+  const chk = (k, t, d) => `<label style="font-weight:400;display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" data-conf="${k}" ${c[k] ? "checked" : ""} style="margin-top:4px"><span><b>${t}</b>${d ? `<br><span class="hint">${d}</span>` : ""}</span></label>`;
+  let corpo = "";
+  if (SEZ === "generale") corpo = `<div class="card"><h2>Generale</h2>
+    <label>Titolo dell'agenda</label><input type="text" id="cf_titolo" value="${esc(c.titolo)}">
+    <label>Ente (facoltativo, compare nella scheda del browser)</label><input type="text" id="cf_ente" value="${esc(c.ente)}" placeholder="es. Comune di Agrigento">
+    <div class="grid2">
+      <div><label>Intestazione del promemoria WhatsApp</label><input type="text" id="cf_intestazione" value="${esc(c.intestazione)}"></div>
+      <div><label>Scritta per gli aggiornamenti</label><input type="text" id="cf_etichettaAgg" value="${esc(c.etichettaAgg)}"></div>
+    </div>
+    <label>Tema grafico</label><div class="row">${TEMI.map(t => `<button class="btn sec pic" data-az="tema" data-c="${t.c}" style="border-left:14px solid ${t.c}${c.colore === t.c ? ";outline:2px solid var(--tx)" : ""}">${t.n}</button>`).join("")}</div>
+    <label>Colore principale</label><div class="row"><input type="color" id="cf_colore" value="${esc(/^#[0-9a-fA-F]{6}$/.test(c.colore) ? c.colore : CONF_DEF.colore)}" style="width:60px;height:38px;padding:2px">
+      <button class="btn sec pic" data-az="colorebase">Ripristina bordeaux</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn" data-az="salvaconf">Salva impostazioni</button></div></div>`;
+  else if (SEZ === "permessi") corpo = `<div class="card"><h2>Permessi</h2>
+    <p class="hint">Cosa possono fare gli altri utenti. Chi può entrare nell'agenda si decide nella scheda «Membri».</p>
+    <h3 style="font-size:15px;margin:14px 0 0">Lettori</h3>
+    ${chk("lettoriProposte","Possono inviare proposte di impegno","Le proposte arrivano nella sezione Proposte.")}
+    ${chk("lettoriCommenti","Possono commentare gli impegni","")}
+    <h3 style="font-size:15px;margin:14px 0 0">Collaboratori</h3>
+    ${chk("collabProposte","Possono inviare proposte","")}
+    ${chk("collabCategorie","Possono gestire categorie e opzioni","")}
+    ${chk("collabPromemoria","Possono generare il promemoria WhatsApp","")}
+    <p class="hint">Le modifiche agli impegni fatte dai collaboratori richiedono sempre la tua approvazione.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" data-az="salvaconf">Salva permessi</button></div></div>`;
+  else if (SEZ === "feste") corpo = htmlFeste(c);
+  else if (SEZ === "manutenzione") corpo = `
+    <div class="card"><h2>Elimina impegni passati</h2>
+      <p class="hint">Libera spazio togliendo gli impegni vecchi. L'operazione non si può annullare.</p>
+      <div class="row"><span>Elimina gli impegni precedenti al</span><input type="date" id="mt_data" value="${esc(S.mtData || piuGiorni(iso(new Date()), -365))}" style="width:auto">
+      <button class="btn dan" data-az="mtconta">Cerca</button></div>
+      ${S.mtTrovati ? `<p style="margin:10px 0 0">Trovati <b>${S.mtTrovati.length}</b> impegni.
+        ${S.mtTrovati.length ? `<button class="btn dan pic" data-az="mtelimina">Elimina definitivamente</button>` : ""}</p>` : ""}
+    </div>
+    <div class="card"><h2>Pulisci le proposte già gestite</h2>
+      <p class="hint">Toglie dall'elenco le proposte accettate e rifiutate (gli impegni approvati restano in agenda).</p>
+      <button class="btn dan pic" data-az="mtproposte">Pulisci proposte</button></div>
+    <div class="card"><h2>Backup</h2>
+      <p class="hint">Scarica una copia completa dell'agenda (impegni, impostazioni, proposte, membri). Conservala in un posto sicuro: serve anche a ricreare l'agenda altrove.</p>
+      <button class="btn sec pic" data-az="mtesporta">⬇ Scarica il backup</button></div>
+    ${S.owner ? `<div class="card"><h2>Importa un backup</h2>
+      <p class="hint">Carica il file <b>backup-dati.json</b> (anche quello dell'agenda su Claude). Gli impegni con lo stesso codice vengono sovrascritti, gli altri restano.</p>
+      <input type="file" id="mt_imp" accept=".json,application/json">
+      <div class="row" style="margin-top:8px"><button class="btn dan pic" data-az="mtimporta">Importa</button><span class="hint" id="mt_impinfo"></span></div></div>` : ""}
+    <div class="card"><h2>Aggiorna tutti</h2><p class="hint">Avvisa tutti gli utenti collegati che l'agenda è cambiata.</p>
+      <button class="btn sec pic" data-az="aggiornatutti">⟳ Aggiorna per tutti</button></div>`;
+  else if (SEZ === "sale") corpo = `<div class="card"><h2>Sale e stanze prenotabili</h2>
+    <p class="hint">Le stanze che gli assessori possono richiedere. Se elimini una stanza, le sue prenotazioni restano nello storico.</p>
+    ${elencoSale().map(x => `<div class="opz"><span>${esc(x.nome)}</span><button class="mini x" data-az="delsala" data-id="${esc(x.id)}">✕ Elimina</button></div>`).join("") || `<p class="hint">Nessuna sala.</p>`}
+    <div class="row" style="margin-top:10px"><input type="text" id="nuovasala" placeholder="es. Sala Conferenze" style="flex:1;width:auto"><button class="btn pic" data-az="addsala">+ Aggiungi sala</button></div></div>`;
+  else if (SEZ === "gestori") corpo = `<div class="card"><h2>Chi conferma sale e riunioni di Giunta</h2>
+    <p class="hint">Queste persone confermano o rifiutano le richieste delle sale e approvano le riunioni di Giunta. Tu puoi farlo sempre. L'elenco comprende chi ha già aperto l'agenda.</p>
+    ${S.persone.filter(id => id !== S.uid).map(id => `<label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-gest="${esc(id)}" ${(c.gestori || []).includes(id) ? "checked" : ""}><span data-uid="${esc(id)}">…</span></label>`).join("") || `<p class="hint">Nessun'altra persona ha ancora aperto l'agenda.</p>`}
+    <div class="row" style="margin-top:12px"><button class="btn" data-az="salvaconf">Salva</button></div></div>`;
+  else if (SEZ === "accessi") corpo = htmlMembri();
+  else { const t = document.createElement("div"); renderCategorie(t); corpo = t.innerHTML.replace(/<h1>[^<]*<\/h1>/, ""); }
+  m.innerHTML = `<h1>⚙ Impostazioni</h1>
+    <div class="tabs">${tabs.map(([k,l]) => `<button data-az="sez" data-s="${k}" class="${SEZ === k ? "sel" : ""}">${l}</button>`).join("")}</div>
+    ${corpo}`;
+  m.querySelectorAll("[data-conf]").forEach(x => x.onchange = () => { S.confBozza = Object.assign(S.confBozza || {}, { [x.dataset.conf]: x.checked }); });
+  m.querySelectorAll("[data-gest]").forEach(x => x.onchange = () => {
+    const g = new Set(Object.assign(C(), S.confBozza || {}).gestori || []);
+    x.checked ? g.add(x.dataset.gest) : g.delete(x.dataset.gest);
+    S.confBozza = Object.assign(S.confBozza || {}, { gestori: [...g] });
+  });
+  const col = $("#cf_colore"); if (col) col.oninput = () => { S.confBozza = Object.assign(S.confBozza || {}, { colore: col.value }); document.documentElement.style.setProperty("--acc", col.value); document.documentElement.style.setProperty("--acc2", col.value); };
+}
+const RUOLI_M = [["amministratore","Amministratore – fa tutto, approva"],["collaboratore","Collaboratore – propone modifiche, sale, giunta"],["lettore","Lettore – vede, propone, commenta"]];
+function htmlMembri(){
+  const io = SBX.sess && SBX.sess.user.email.toLowerCase();
+  const l = SBX.membri || [];
+  return `<div class="card"><h2>Membri e ruoli</h2>
+    <p class="hint">Solo le persone in questo elenco possono entrare. Dopo averle aggiunte, mandagli l'indirizzo dell'agenda: al primo ingresso scrivono la loro email, scelgono una password e premono «Primo accesso».</p>
+    ${l.map(m => `<div class="opz" style="flex-wrap:wrap"><span><b>${esc(m.nome || "—")}</b> <span class="hint">${esc(m.email)}${m.user_id ? "" : " · non è ancora entrato"}</span></span>
+      ${m.ruolo === "proprietario" || m.email === io ? `<span class="stato accettata">${esc(m.ruolo === "proprietario" ? "Proprietario" : (RUOLI_M.find(r => r[0] === m.ruolo) || [,""])[1].split(" –")[0])}${m.email === io ? " (tu)" : ""}</span>`
+        : `<select data-mruolo="${esc(m.email)}" style="width:auto;padding:4px 6px">${RUOLI_M.map(([k, t]) => `<option value="${k}" ${m.ruolo === k ? "selected" : ""}>${esc(t.split(" –")[0])}</option>`).join("")}</select>
+        <button class="mini x" data-az="delmembro" data-id="${esc(m.email)}">✕ Togli</button>`}</div>`).join("") || `<p class="hint">Nessun membro.</p>`}
+    <h3 style="font-size:15px;margin:16px 0 0">Aggiungi una persona</h3>
+    <div class="grid2"><div><label for="mb_email">Email</label><input type="text" id="mb_email" inputmode="email" autocomplete="off"></div>
+      <div><label for="mb_nome">Nome da mostrare</label><input type="text" id="mb_nome" placeholder="es. Ass. Riccobene"></div></div>
+    <label for="mb_ruolo">Ruolo</label><select id="mb_ruolo">${RUOLI_M.map(([k, t]) => `<option value="${k}" ${k === "collaboratore" ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+    <div class="row" style="margin-top:12px"><button class="btn" data-az="addmembro">+ Aggiungi</button></div></div>`;
+}
+document.addEventListener("change", async ev => {
+  const x = ev.target.closest && ev.target.closest("[data-mruolo]"); if (!x || !S.owner) return;
+  const { error } = await SBX.cl.from("membri").update({ ruolo: x.value }).eq("email", x.dataset.mruolo);
+  if (error) toast("Non riesco a cambiare il ruolo."); else { await SBX.caricaMembri(); toast("Ruolo aggiornato: vale dal prossimo ingresso della persona."); }
+});
+async function salvaConf(){
+  const nuovo = Object.assign(C(), S.confBozza || {});
+  for (const k of ["titolo","ente","intestazione","etichettaAgg"]){ const x = $("#cf_" + k); if (x) nuovo[k] = x.value.trim().slice(0, 120); }
+  if (!nuovo.titolo) nuovo.titolo = CONF_DEF.titolo;
+  if (!nuovo.intestazione) nuovo.intestazione = CONF_DEF.intestazione;
+  if (!/^#[0-9a-fA-F]{6}$/.test(nuovo.colore)) nuovo.colore = CONF_DEF.colore;
+  await scrivi("config/generale", () => S.db.doc("config/generale").set(nuovo));
+  S.confBozza = null; toast("Impostazioni salvate.");
+}
+function renderCategorie(m){
+  m.innerHTML = `
+  <h1>Categorie e opzioni</h1>
+  <p class="hint">Le opzioni compaiono come caselle da spuntare in ogni impegno. Se elimini un'opzione, sparisce anche dagli impegni già inseriti.</p>
+  ${S.categorie.map(c => `<div class="card">
+    <div class="row"><h2 style="margin:0">${esc(c.nome)}</h2><span class="sp"></span>
+      <button class="btn sec pic" data-az="etichetta" data-c="${esc(c.id)}">${c.mostraNome ? `Promemoria: «${esc(c.nome)}: NOMI»` : "Promemoria: solo «NOMI»"}</button>
+      <button class="btn dan pic" data-az="delcat" data-c="${esc(c.id)}">Elimina categoria</button></div>
+    <div style="margin-top:8px">${(c.opzioni || []).map((o, i) => `<div class="opz"><span>${esc(o.nome)}</span>
+      <button class="mini" data-az="su" data-c="${esc(c.id)}" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+      <button class="mini" data-az="giu" data-c="${esc(c.id)}" data-i="${i}" ${i === c.opzioni.length - 1 ? "disabled" : ""}>↓</button>
+      <button class="mini x" data-az="delopz" data-c="${esc(c.id)}" data-i="${i}">✕ Elimina</button></div>`).join("") || `<p class="hint">Nessuna opzione.</p>`}</div>
+    <div class="row" style="margin-top:10px"><input type="text" id="nuova_${esc(c.id)}" placeholder="Nuova opzione…" style="flex:1;width:auto">
+      <button class="btn pic" data-az="addopz" data-c="${esc(c.id)}">+ Aggiungi</button></div>
+  </div>`).join("")}
+  <div class="card"><h2>Nuova categoria</h2>
+    <div class="row"><input type="text" id="nuovacat" placeholder="es. Rappresentanza" style="flex:1;width:auto">
+      <label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="nuovacatmostra" checked> nome visibile nel promemoria</label>
+      <button class="btn" data-az="addcat">+ Aggiungi categoria</button></div></div>`;
+}
+
+// ---------------------------------------------------------------- modulo impegno / proposta
+let Form = null;
+function apriForm(opts){
+  // opts: {modo:'evento'|'proposta', evento?, proposta?}
+  if (opts.bozza){ opts.evento = Object.assign({ id: opts.bozza.eventoId || null }, opts.bozza.dati); opts.daProposta = opts.bozza.proposta || null; }
+  const e = opts.evento || opts.proposta || { data:S.giorno, ora:"", titolo:"", sottotitolo:"", luogo:"", note:"", opzioni:[], locandine:[] };
+  Form = { modo:opts.modo, id:opts.evento ? opts.evento.id : null, bozzaId:opts.bozza ? opts.bozza.id : null, proposta:opts.daProposta || null, locandine:[...(e.locandine || [])] };
+  const sel = new Set(e.opzioni || []);
+  const puoCaricare = !!S.assets;
+  const md = $("#modal");
+  md.innerHTML = `<div class="card">
+    <h2>${opts.modo === "proposta" ? "Proponi un impegno" : (Form.id ? "Modifica impegno" : "Nuovo impegno")}</h2>
+    ${Form.proposta ? `<div class="avviso">Stai inserendo una proposta: controlla i dati e salva.</div>` : ""}
+    <div class="grid2">
+      <div><label>Data *</label><input type="date" id="f_data" value="${esc(e.data)}"></div>
+      <div><label>Orario</label><input type="time" id="f_ora" value="${esc(e.ora)}"><div class="hint">Vuoto = tutta la giornata (es. illuminazione del Palazzo di Città).</div></div>
+    </div>
+    <label>Titolo *</label><input type="text" id="f_titolo" value="${esc(e.titolo)}" placeholder="es. I TAMMURA DI GIRGENTI">
+    <label>Sottotitolo / tipo di evento</label><input type="text" id="f_sotto" value="${esc(e.sottotitolo)}" placeholder="es. Evento: Providentia Folk Fest">
+    <label>Luogo</label><input type="text" id="f_luogo" value="${esc(e.luogo)}" placeholder="es. presso Parrocchia B.M.V. della Provvidenza">
+    <label>Note</label><textarea id="f_note" placeholder="es. (consegna targa)">${esc(e.note)}</textarea>
+    <div class="grid2">
+      <div><label>Tipo</label><select id="f_tipo"><option value="">—</option>${TIPI.map(t => `<option ${e.tipo === t.n ? "selected" : ""}>${esc(t.n)}</option>`).join("")}</select></div>
+      <div><label>Stato</label><select id="f_stato">${Object.entries(STATI).map(([k,v]) => `<option value="${k}" ${(e.stato || "confermato") === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+      <div><label>Ruolo del Sindaco / della Giunta</label><select id="f_ruolo"><option value="">—</option>${RUOLI.map(r => `<option ${e.ruolo === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
+      <div><label>Orario di fine</label><input type="time" id="f_fine" value="${esc(e.fine || "")}"></div>
+      <div><label>Rispondere entro</label><input type="date" id="f_entro" value="${esc(e.entro || "")}"><div class="hint">Per inviti con RSVP o adesioni da comunicare.</div></div>
+    </div>
+    ${opts.modo === "evento" ? S.categorie.map(c => `<fieldset><legend>${esc(c.nome)}</legend><div class="checks">
+      ${(c.opzioni || []).map(o => `<label><input type="checkbox" class="f_opz" value="${esc(o.id)}" ${sel.has(o.id) ? "checked" : ""}> ${esc(o.nome)}</label>`).join("") || `<span class="hint">Nessuna opzione.</span>`}
+    </div></fieldset>`).join("") : ""}
+    <fieldset><legend>Locandine</legend>
+      <div class="thumbs" id="f_locs"></div>
+      ${puoCaricare ? `<label>Aggiungi locandine (immagini o PDF)</label><input type="file" id="f_file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf">
+        <div class="hint" id="f_up"></div>` : `<p class="hint">Il tuo profilo non può caricare file.</p>`}
+    </fieldset>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="f_salva">${opts.modo === "proposta" ? "Invia proposta" : "Salva in agenda"}</button>
+      <button class="btn sec" id="f_annulla">Annulla</button>
+    </div></div>`;
+  md.classList.remove("hidden");
+  disegnaLocs();
+  $("#f_annulla").onclick = chiudiForm;
+  $("#f_salva").onclick = salvaForm;
+  if (puoCaricare) $("#f_file").onchange = carica;
+}
+function chiudiForm(){ $("#modal").classList.add("hidden"); $("#modal").innerHTML = ""; Form = null; }
+function disegnaLocs(){
+  const box = $("#f_locs"); if (!box) return;
+  box.innerHTML = Form.locandine.map((l, i) => `<div style="text-align:center">
+    ${l.tipo === "application/pdf" ? `<span class="pdf">📄 ${esc(l.nome)}</span>` : `<img src="${blob(esc(l.id))}" alt="">`}
+    <div><button class="mini x" data-rimuovi="${i}">✕ togli</button></div></div>`).join("");
+  box.querySelectorAll("[data-rimuovi]").forEach(b => b.onclick = () => { Form.locandine.splice(+b.dataset.rimuovi, 1); disegnaLocs(); });
+}
+async function carica(ev){
+  const files = [...ev.target.files]; const info = $("#f_up");
+  for (const f of files){
+    const tipo = f.type || (f.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "");
+    if (!/^(image\/(png|jpeg|webp|gif)|application\/pdf)$/.test(tipo)){ toast(`${f.name}: formato non accettato`); continue; }
+    info.textContent = `Caricamento di ${f.name}…`;
+    try {
+      const r = await S.assets.upload(f, { type: tipo });
+      Form && Form.locandine.push({ id:r.id, nome:f.name.slice(0,120), tipo:r.contentType });
+      disegnaLocs();
+    } catch(e){ console.error(e); toast(e && e.code === "too_large" ? `${f.name}: file troppo grande (max 20 MB)` : `Caricamento di ${f.name} non riuscito`); }
+  }
+  info.textContent = ""; ev.target.value = "";
+}
+async function salvaForm(){
+  const dati = {
+    data: $("#f_data").value, ora: $("#f_ora").value || "",
+    titolo: $("#f_titolo").value.trim(), sottotitolo: $("#f_sotto").value.trim(),
+    luogo: $("#f_luogo").value.trim(), note: $("#f_note").value.trim(),
+    tipo: $("#f_tipo").value, stato: $("#f_stato").value || "confermato", ruolo: $("#f_ruolo").value,
+    fine: $("#f_fine").value || "", entro: $("#f_entro").value || "",
+    locandine: Form.locandine
+  };
+  if (!dati.data){ toast("Indica la data."); return; }
+  if (!dati.titolo){ toast("Il titolo è obbligatorio."); return; }
+  const btn = $("#f_salva"); btn.disabled = true;
+  try {
+    if (Form.modo === "evento"){
+      dati.opzioni = [...document.querySelectorAll(".f_opz:checked")].map(x => x.value);
+      dati.aggiornato = Date.now();
+      if (!S.admin){
+        // Collaboratore: la modifica va in approvazione
+        const bid = Form.bozzaId || nuovoId("bz");
+        const vecchia = Form.bozzaId ? S.bozze.find(z => z.id === bid) : null;
+        const bozza = { azione: Form.id ? "modifica" : "nuovo", eventoId: Form.id || null, dati,
+          proposta: Form.proposta || null, autore: (vecchia && vecchia.autore) || S.uid || null, creato: (vecchia && vecchia.creato) || Date.now() };
+        if (!Form.id) bozza.dati.creato = Date.now();
+        await scrivi("bozze/" + bid, () => S.db.doc("bozze/" + bid).set(bozza));
+        toast("Inviato all'amministratore: sarà visibile a tutti dopo l'approvazione.");
+        const g = dati.data; chiudiForm(); location.hash = "#agenda"; vaiA(g);
+        return;
+      }
+      if (Form.id){
+        await scrivi("eventi/" + Form.id, () => S.db.doc("eventi/" + Form.id).update(dati));
+        toast("Impegno aggiornato.");
+      } else {
+        dati.creato = Date.now(); dati.creatoDa = S.uid || null;
+        const id = nuovoId("ev");
+        await scrivi("eventi/" + id, () => S.db.doc("eventi/" + id).set(dati));
+        if (Form.proposta){
+          const { uid, id:pid } = Form.proposta;
+          await aggiornaProposta(uid, pid, p => Object.assign(p, { stato:"accettata", eventoId:id }));
+        }
+        toast("Impegno inserito in agenda.");
+      }
+      const g = dati.data; chiudiForm(); location.hash = "#agenda"; vaiA(g);
+    } else if (S.soloCommenti && S.room && S.uid){
+      const p = Object.assign({ id:nuovoId("pr"), creato:Date.now() }, dati, { locandine:[] });
+      S.pending.push(p); salvaPending();
+      toast(S.adminOnline ? "Proposta in consegna all'amministratore…" : "Proposta pronta: verrà consegnata appena un amministratore apre l'agenda.");
+      chiudiForm(); location.hash = "#proposte"; render();
+    } else {
+      const p = Object.assign({ id:nuovoId("pr"), stato:"in_attesa", creato:Date.now() }, dati);
+      const path = "proposte/" + S.uid;
+      await scrivi(path, async () => {
+        const s = await S.db.doc(path).get();
+        const items = s.exists ? [...(s.data().items || [])] : [];
+        items.push(p);
+        await S.db.doc(path).set({ items });
+      });
+      toast("Proposta inviata agli amministratori.");
+      chiudiForm(); location.hash = "#proposte";
+    }
+  } catch(e){
+    btn.disabled = false;
+    if (Form && Form.modo === "proposta" && S.soloCommenti) mostraPropostaComeCommento(dati);
+  }
+}
+// ---- consegna delle proposte dei lettori (Commentatori) tramite la pagina dell'amministratore
+const pulisci = (v, n) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, "").slice(0, n);
+function chiavePending(){ return "agenda_proposte_" + (S.uid || ""); }
+function caricaPending(){ try { S.pending = JSON.parse(localStorage.getItem(chiavePending()) || "[]") || []; } catch(e){ S.pending = []; } }
+function salvaPending(){
+  try { localStorage.setItem(chiavePending(), JSON.stringify(S.pending)); } catch(e){}
+  if (S.room){
+    const lista = S.pending.slice(0, 4).map(p => ({ id:p.id, creato:p.creato, data:p.data, ora:p.ora,
+      titolo:pulisci(p.titolo,150), sottotitolo:pulisci(p.sottotitolo,200), luogo:pulisci(p.luogo,200), note:pulisci(p.note,500) }));
+    S.room.presence({ proposte: lista.length ? lista : null }).catch(e => console.error(e));
+  }
+}
+function avviaConsegna(){
+  if (!S.room) return;
+  if (S.staff){
+    S.room.presence({ ruolo:"amministrazione" }).catch(()=>{});
+    S.room.onPeers(ch => { for (const peer of ch.peers) riceviDa(peer); }, e => console.error(e));
+  } else if (S.uid){
+    caricaPending(); salvaPending();
+    S.room.onPeers(ch => {
+      const on = ch.peers.some(p => !p.isMe && p.presence && p.presence.ruolo === "amministrazione");
+      if (on !== S.adminOnline){ S.adminOnline = on; render(); }
+    }, e => console.error(e));
+  }
+}
+async function riceviDa(peer){
+  if (peer.isMe || !peer.by || !peer.presence || !Array.isArray(peer.presence.proposte)) return;
+  const uid = String(peer.by);
+  for (const r of peer.presence.proposte.slice(0, 4)){
+    if (!r || typeof r !== "object") continue;
+    const id = pulisci(r.id, 60);
+    if (!/^pr_[a-z0-9]+$/.test(id)) continue;
+    const gia = (S.proposte[uid] || []).some(p => p.id === id);
+    if (gia || S.consegnando.has(id)) continue;
+    const data = /^\d{4}-\d{2}-\d{2}$/.test(r.data) ? r.data : "";
+    const titolo = pulisci(r.titolo, 150).trim();
+    if (!data || !titolo) continue;
+    S.consegnando.add(id);
+    const p = { id, stato:"in_attesa", creato: Number(r.creato) || Date.now(), data,
+      ora: /^\d{2}:\d{2}$/.test(r.ora) ? r.ora : "", titolo, sottotitolo:pulisci(r.sottotitolo,200).trim(),
+      luogo:pulisci(r.luogo,200).trim(), note:pulisci(r.note,500).trim(), locandine:[] };
+    const path = "proposte/" + uid;
+    try {
+      await scrivi(path, async () => {
+        const s = await S.db.doc(path).get();
+        const items = s.exists ? [...(s.data().items || [])] : [];
+        if (items.some(x => x.id === id)) return;
+        items.push(p);
+        await S.db.doc(path).set({ items });
+      });
+      toast("Nuova proposta ricevuta: «" + titolo + "».");
+    } catch(e){ S.consegnando.delete(id); }
+  }
+}
+function htmlPending(){
+  if (S.staff || !S.pending.length) return "";
+  return `<div class="card" style="border:2px solid var(--oro)">
+    <h2>Proposte in consegna (${S.pending.length})</h2>
+    <p class="hint">${S.adminOnline
+      ? "Un amministratore è collegato: la consegna è in corso, attendi qualche secondo."
+      : "Nessun amministratore ha l'agenda aperta in questo momento. <b>Tieni aperta questa pagina</b> (o riaprila più tardi): la proposta verrà consegnata automaticamente appena la segreteria apre l'agenda."}</p>
+    ${S.pending.map(p => `<div class="opz"><span><b>${esc(p.titolo)}</b> · ${esc(dataLunga(p.data))}${p.ora ? " ore " + esc(oraPunto(p.ora)) : ""}</span>
+      ${S.comments ? `<button class="mini" data-az="pendcomm" data-id="${esc(p.id)}">Invia come commento</button>` : ""}
+      <button class="mini x" data-az="pendannulla" data-id="${esc(p.id)}">Annulla</button></div>`).join("")}
+  </div>`;
+}
+async function approvaDiretta(uid, pid){
+  const p = (S.proposte[uid] || []).find(x => x.id === pid); if (!p) return;
+  const id = nuovoId("ev");
+  const dati = { data:p.data, ora:p.ora || "", titolo:p.titolo, sottotitolo:p.sottotitolo || "", luogo:p.luogo || "", note:p.note || "",
+    opzioni:[], locandine:p.locandine || [], creato:Date.now(), aggiornato:Date.now(), creatoDa:uid };
+  await scrivi("eventi/" + id, () => S.db.doc("eventi/" + id).set(dati));
+  await aggiornaProposta(uid, pid, x => Object.assign(x, { stato:"accettata", eventoId:id }));
+}
+function testoProposta(d){
+  const r = ["PROPOSTA DI IMPEGNO", dataLunga(d.data).toUpperCase() + (d.ora ? " – ore " + oraPunto(d.ora) : "")];
+  r.push((d.titolo || "").toUpperCase());
+  if (d.sottotitolo) r.push(d.sottotitolo);
+  if (d.luogo) r.push(d.luogo);
+  if (d.note) r.push(d.note);
+  return r.join("\n");
+}
+function mostraPropostaComeCommento(d){
+  // niente finestra: la proposta resta in un riquadro della pagina, così la modalità commenti non blocca nulla
+  chiudiForm();
+  S.propSospesa = testoProposta(d);
+  render();
+  window.scrollTo(0, 0);
+}
+function htmlPropBox(){
+  if (!S.propSospesa) return "";
+  return `<div class="card" id="propBox" style="border:2px solid var(--oro)">
+    <h2>Proposta da inviare come commento</h2>
+    <p class="hint">Il tuo accesso non permette di salvare la proposta nell'agenda: inviala agli amministratori come commento.</p>
+    <pre class="wa" id="propTesto">${esc(S.propSospesa)}</pre>
+    <ol class="hint" style="margin:10px 0 0 18px;padding:0">
+      <li>Premi <b>Invia come commento</b>: si apre la casella dei commenti con la proposta già citata.</li>
+      <li>Scrivi «Proposta» e invia.</li>
+      <li>Poi premi <b>Esc</b> per uscire dalla modalità commenti (il cursore a croce) e infine <b>Fatto</b>.</li>
+    </ol>
+    <div class="row" style="margin-top:12px">
+      ${S.comments ? `<button class="btn" data-az="invcomm">💬 Invia come commento</button>` : `<span class="hint">I commenti non sono disponibili per il tuo account: copia il testo e invialo alla segreteria.</span>`}
+      <button class="btn sec" data-az="chiudiprop">Fatto</button>
+    </div></div>`;
+}
+const MESI_RE = MESI.join("|");
+function leggiProposta(testo){
+  const righe = testo.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+  let i = righe.findIndex(r => /^PROPOSTA DI IMPEGNO/i.test(r));
+  i = i < 0 ? 0 : i + 1;
+  const out = { data:"", ora:"", titolo:"", sottotitolo:"", luogo:"", note:"", opzioni:[], locandine:[] };
+  // riga con la data
+  for (let k = i; k < Math.min(righe.length, i + 3); k++){
+    const m = righe[k].toLowerCase().match(new RegExp("(\\d{1,2})\\s+(" + MESI_RE + ")\\s+(\\d{4})"));
+    if (m){
+      out.data = iso(new Date(+m[3], MESI.indexOf(m[2]), +m[1]));
+      const o = righe[k].match(/ore\s*(\d{1,2})[.:](\d{2})/i);
+      if (o) out.ora = String(o[1]).padStart(2,"0") + ":" + o[2];
+      i = k + 1; break;
+    }
+  }
+  const resto = righe.slice(i);
+  out.titolo = resto[0] || ""; out.sottotitolo = resto[1] || ""; out.luogo = resto[2] || ""; out.note = resto.slice(3).join("\n");
+  return out;
+}
+function apriApprovaCommento(){
+  const md = $("#modal");
+  md.innerHTML = `<div class="card">
+    <h2>Approva proposta arrivata come commento</h2>
+    <ol class="hint" style="margin:0 0 0 18px;padding:0">
+      <li>Apri il commento (la «P» o la freccia ⌄ accanto al fumetto), seleziona il testo della proposta e copialo.</li>
+      <li>Premi Esc e incollalo qui sotto.</li>
+    </ol>
+    <textarea id="ap_testo" style="min-height:150px;margin-top:10px" placeholder="PROPOSTA DI IMPEGNO&#10;MARTEDÌ 17 NOVEMBRE 2026 – ore 09.45&#10;TITOLO&#10;sottotitolo&#10;luogo"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="ap_ok">✓ Approva e inserisci in agenda</button>
+      <button class="btn sec" id="ap_no">Annulla</button>
+    </div>
+    <p class="hint">Si apre il modulo già compilato: controlla i dati, spunta i partecipanti e premi «Salva in agenda». Poi segna il commento come risolto.</p>
+  </div>`;
+  md.classList.remove("hidden");
+  $("#ap_testo").focus();
+  $("#ap_no").onclick = chiudiForm;
+  $("#ap_ok").onclick = () => {
+    const t = $("#ap_testo").value.trim();
+    if (!t){ toast("Incolla il testo della proposta."); return; }
+    const d = leggiProposta(t);
+    if (!d.titolo){ toast("Non trovo il titolo: controlla il testo incollato."); return; }
+    if (!d.data){ d.data = S.giorno; toast("Data non riconosciuta: controllala nel modulo."); }
+    apriForm({ modo:"evento", proposta:d });
+  };
+}
+async function apriComposer(el, conTesto){
+  try {
+    let target = { element: el };
+    if (conTesto){ const r = document.createRange(); r.selectNodeContents(el); target = { range: r }; }
+    const r = await S.comments.openComposer(target);
+    if (!r.opened) toast("Chiudi la casella di commento già aperta e riprova.");
+    else toast("Dopo aver inviato il commento premi Esc per uscire dalla modalità commenti.");
+  } catch(e){
+    console.error(e);
+    toast(e && e.code === "rate_limited" ? "Attendi qualche secondo e riprova." : "I commenti non sono disponibili per il tuo account.");
+  }
+}
+async function approva(z){
+  if (z.azione === "elimina"){
+    if (z.eventoId) await scrivi("eventi/" + z.eventoId, () => S.db.doc("eventi/" + z.eventoId).delete());
+  } else {
+    const id = z.eventoId || nuovoId("ev");
+    const dati = JSON.parse(JSON.stringify(z.dati || {}));
+    dati.aggiornato = Date.now(); if (!dati.creato) dati.creato = Date.now(); if (!dati.creatoDa) dati.creatoDa = z.autore || null;
+    await scrivi("eventi/" + id, () => S.db.doc("eventi/" + id).set(dati));
+    if (z.proposta && z.proposta.uid) await aggiornaProposta(z.proposta.uid, z.proposta.id, p => Object.assign(p, { stato:"accettata", eventoId:id }));
+  }
+  await scrivi("bozze/" + z.id, () => S.db.doc("bozze/" + z.id).delete());
+}
+function htmlBozza(z){
+  const e = Object.assign({ id: "bz:" + z.id, locandine: [] }, z.dati || {});
+  const cats = categorieDi(e).map(c => `<div class="chips">${c.mostraNome ? `<span class="chiplab">${esc(c.nome)}:</span>` : ""}${c.opzioni.map(o => `<span class="chip">${esc(o)}</span>`).join("")}</div>`).join("");
+  const ET = { nuovo:"Nuovo impegno", modifica:"Modifica di un impegno", elimina:"Richiesta di eliminazione" };
+  const mia = z.autore && z.autore === S.uid;
+  return `<div class="card ev bozza">
+    <div>${e.ora ? `<div class="ora">${esc(oraPunto(e.ora))}</div>` : `<div class="ora tg">Tutto il<br>giorno</div>`}</div>
+    <div>
+      <span class="tagb ${z.azione === "elimina" ? "del" : ""}">${ET[z.azione] || ""} · in attesa di approvazione</span>
+      <div class="hint">da <b data-uid="${esc(z.autore || "")}">…</b> · ${esc(quando(z.creato))} · <span style="text-transform:capitalize">${esc(dataLunga(e.data))}</span></div>
+      <div class="tit">${esc(e.titolo)}</div>
+      ${e.sottotitolo ? `<div class="sub">${esc(e.sottotitolo)}</div>` : ""}
+      ${e.luogo ? `<div class="luogo">${esc(e.luogo)}</div>` : ""}
+      ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}
+      ${cats}${htmlLocandine(e.locandine)}
+      <div class="azioni">
+        ${S.admin ? `<button class="btn pic" data-az="approva" data-id="${esc(z.id)}">✓ Approva</button>
+          ${z.azione !== "elimina" ? `<button class="btn sec pic" data-az="modbozza" data-id="${esc(z.id)}">Correggi</button>` : ""}
+          <button class="btn dan pic" data-az="rifiuta" data-id="${esc(z.id)}">Rifiuta</button>`
+        : mia ? `${z.azione !== "elimina" ? `<button class="btn sec pic" data-az="modbozza" data-id="${esc(z.id)}">Modifica</button>` : ""}
+          <button class="btn dan pic" data-az="ritirabz" data-id="${esc(z.id)}">Ritira</button>` : ""}
+      </div>
+    </div></div>`;
+}
+function renderApprovazioni(m){
+  const lista = [...S.bozze].sort((a,b) => ((a.dati||{}).data||"").localeCompare((b.dati||{}).data||"") || (a.creato||0) - (b.creato||0));
+  m.innerHTML = `<h1>Da approvare</h1>
+  <p class="hint">${S.admin ? "Impegni inseriti, modificati o da eliminare proposti dai collaboratori. Diventano visibili a tutti solo dopo la tua approvazione." : "Le tue modifiche e quelle degli altri collaboratori in attesa dell'approvazione di un amministratore."}</p>
+  ${lista.map(htmlBozza).join("") || `<div class="card vuoto">Nessuna modifica in attesa di approvazione.</div>`}`;
+}
+async function aggiornaProposta(uid, pid, fn){
+  const path = "proposte/" + uid;
+  await scrivi(path, async () => {
+    const s = await S.db.doc(path).get();
+    if (!s.exists) return;
+    const items = (s.data().items || []).map(p => p.id === pid ? fn(Object.assign({}, p)) : p).filter(Boolean);
+    await S.db.doc(path).set({ items });
+  });
+}
+async function salvaCategorie(nuove){
+  await scrivi("impostazioni/categorie", () => S.db.doc("impostazioni/categorie").set({ categorie: nuove }));
+}
+const clona = () => JSON.parse(JSON.stringify(S.categorie || []));
+
+// ---------------------------------------------------------------- sale e riunioni di giunta
+const TEMI = [{n:"Bordeaux",c:"#7a1f2b"},{n:"Blu istituzionale",c:"#1f3f7a"},{n:"Verde",c:"#1f6b4a"},{n:"Terracotta",c:"#9a4a1f"},{n:"Antracite",c:"#33383f"}];
+const SALE_DEF = [{ id:"sala_giunta", nome:"Sala Giunta" }];
+const elencoSale = () => (S.sale && S.sale.length) ? S.sale : SALE_DEF;
+const nomeSala = id => ((S.sale || []).concat(SALE_DEF).find(x => x.id === id) || {}).nome || "Sala";
+const gestore = () => !!(S.owner || (S.uid && (C().gestori || []).includes(S.uid)));
+const sovrap = (a, b) => a.salaId === b.salaId && a.data === b.data && a.dalle < b.alle && b.dalle < a.alle;
+const piuOra = (o, min) => { const [h, mm] = (o || "10:00").split(":").map(Number); const t = Math.min(h * 60 + mm + min, 23 * 60 + 59); return String(Math.floor(t / 60)).padStart(2,"0") + ":" + String(t % 60).padStart(2,"0"); };
+const ETS = { in_attesa:"In attesa", confermata:"Confermata", rifiutata:"Rifiutata", approvata:"Approvata", annullata:"Annullata" };
+const statoCls = st => st === "confermata" || st === "approvata" ? "accettata" : (st === "rifiutata" || st === "annullata" ? "respinta" : "in_attesa");
+
+function avviaSaleGiunta(){
+  S.db.doc("config/sale").onSnapshot(s => { S.sale = s.exists ? (s.data().sale || []) : []; render(); }, e => console.error(e));
+  S.db.collection("sale_pren").where("data", ">=", piuGiorni(iso(new Date()), -60)).onSnapshot(s => { S.pren = s.docs.map(d => Object.assign({ id:d.id }, d.data())); render(); }, e => console.error(e));
+  S.db.collection("riunioni").onSnapshot(s => { S.riunioni = s.docs.map(d => Object.assign({ id:d.id }, d.data())); render(); }, e => console.error(e));
+  S.db.collection("persone").onSnapshot(s => { S.persone = s.docs.map(d => d.id); if (vista() === "impostazioni") render(); }, e => console.error(e));
+  if (S.uid){
+    const ref = S.db.doc("persone/" + S.uid);
+    ref.get().then(d => { if (!d.exists || (Date.now() - (d.data().visto || 0)) > 86400000) return ref.set({ visto: Date.now() }); }).catch(()=>{});
+  }
+}
+
+function conflitto(rich, escludi){
+  return S.pren.find(x => x.id !== escludi && x.stato === "confermata" && sovrap(x, rich));
+}
+function htmlPren(x, azioni){
+  return `<div class="opz" style="align-items:flex-start;flex-wrap:wrap">
+    <span><b>${esc(x.dalle)}–${esc(x.alle)}</b> · ${esc(nomeSala(x.salaId))} · ${esc(x.motivo || "")}
+      <br><span class="hint">richiesta da <b data-uid="${esc(x.richiedente || "")}">…</b> · <span style="text-transform:capitalize">${esc(dataLunga(x.data))}</span>${x.risposta ? " · " + esc(x.risposta) : ""}</span></span>
+    <span class="stato ${statoCls(x.stato)}">${ETS[x.stato] || ""}</span>${azioni || ""}</div>`;
+}
+function renderSale(m){
+  const giorno = S.salaGiorno || S.giorno;
+  const delGiorno = S.pren.filter(x => x.data === giorno && x.stato !== "rifiutata" && x.stato !== "annullata").sort((a,b) => a.dalle.localeCompare(b.dalle));
+  const attesa = S.pren.filter(x => x.stato === "in_attesa").sort((a,b) => (a.data + a.dalle).localeCompare(b.data + b.dalle));
+  const mie = S.pren.filter(x => x.richiedente === S.uid && x.data >= iso(new Date())).sort((a,b) => (a.data + a.dalle).localeCompare(b.data + b.dalle));
+  m.innerHTML = `<div class="row"><h1>Sale</h1><span class="sp"></span><button class="btn" data-az="richiedisala">+ Richiedi una sala</button></div>
+  ${gestore() && attesa.length ? `<div class="card" style="border:2px solid var(--oro);margin-top:12px"><h2>Richieste da confermare (${attesa.length})</h2>
+    ${attesa.map(x => { const c = conflitto(x, x.id); return htmlPren(x, `<span class="azioni" style="margin:0">
+      ${c ? `<span class="hint" style="color:var(--err)">Occupata ${esc(c.dalle)}–${esc(c.alle)}</span>` : `<button class="btn pic" data-az="confpren" data-id="${esc(x.id)}">✓ Conferma</button>`}
+      <input type="text" id="mot_${esc(x.id)}" placeholder="Motivo" style="width:140px"><button class="btn dan pic" data-az="rifpren" data-id="${esc(x.id)}">Rifiuta</button></span>`); }).join("")}</div>` : ""}
+  <div class="row" style="margin:14px 0 8px"><b>Occupazione del</b><input type="date" id="sl_data" value="${esc(giorno)}" style="width:auto"></div>
+  ${elencoSale().map(sl => { const l = delGiorno.filter(x => x.salaId === sl.id);
+    return `<div class="card"><h2>${esc(sl.nome)}</h2>${l.map(x => htmlPren(x, (gestore() && x.stato === "confermata") ? `<button class="mini x" data-az="annpren" data-id="${esc(x.id)}">Annulla</button>` : "")).join("") || `<p class="hint">Libera tutto il giorno.</p>`}</div>`; }).join("")}
+  <div class="card"><h2>Le mie richieste</h2>${mie.map(x => htmlPren(x, x.stato === "in_attesa" ? `<button class="mini x" data-az="ritpren" data-id="${esc(x.id)}">Ritira</button>` : "")).join("") || `<p class="hint">Nessuna richiesta in programma.</p>`}</div>`;
+  $("#sl_data").onchange = e => { S.salaGiorno = e.target.value; render(); };
+}
+function apriRichiestaSala(){
+  const md = $("#modal");
+  const d = S.salaGiorno || S.giorno;
+  md.innerHTML = `<div class="card"><h2>Richiedi una sala</h2>
+    <label>Sala</label><select id="rs_sala">${elencoSale().map(x => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join("")}</select>
+    <div class="grid2"><div><label>Data</label><input type="date" id="rs_data" value="${esc(d)}"></div><div></div>
+      <div><label>Dalle</label><input type="time" id="rs_dalle" value="10:00"></div><div><label>Alle</label><input type="time" id="rs_alle" value="11:00"></div></div>
+    <label>Motivo</label><input type="text" id="rs_motivo" placeholder="es. Incontro con i comitati di quartiere">
+    <p class="hint" id="rs_info"></p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="rs_ok">Invia richiesta</button><button class="btn sec" id="rs_no">Annulla</button></div></div>`;
+  md.classList.remove("hidden");
+  const info = () => {
+    const r = { salaId:$("#rs_sala").value, data:$("#rs_data").value, dalle:$("#rs_dalle").value, alle:$("#rs_alle").value };
+    const c = conflitto(r); const p = S.pren.find(x => x.stato === "in_attesa" && sovrap(x, r));
+    $("#rs_info").innerHTML = c ? `<span style="color:var(--err)">⚠ La sala è già occupata dalle ${esc(c.dalle)} alle ${esc(c.alle)}.</span>` : p ? "C'è già un'altra richiesta in attesa per questo orario." : (r.data && r.dalle && r.alle ? "✓ La sala risulta libera." : "");
+  };
+  ["rs_sala","rs_data","rs_dalle","rs_alle"].forEach(i => $("#" + i).oninput = info); info();
+  $("#rs_no").onclick = chiudiForm;
+  $("#rs_ok").onclick = async () => {
+    const r = { salaId:$("#rs_sala").value, data:$("#rs_data").value, dalle:$("#rs_dalle").value, alle:$("#rs_alle").value, motivo:$("#rs_motivo").value.trim().slice(0,200) };
+    if (!r.data || !r.dalle || !r.alle){ toast("Indica data e orari."); return; }
+    if (r.alle <= r.dalle){ toast("L'orario di fine deve essere dopo l'inizio."); return; }
+    if (!r.motivo){ toast("Scrivi il motivo della richiesta."); return; }
+    if (conflitto(r)){ toast("La sala è già occupata in quell'orario."); return; }
+    Object.assign(r, { richiedente:S.uid || null, stato: gestore() ? "confermata" : "in_attesa", creato:Date.now() });
+    const id = nuovoId("sp");
+    try { await scrivi("sale_pren/" + id, () => S.db.doc("sale_pren/" + id).set(r)); toast(r.stato === "confermata" ? "Sala prenotata." : "Richiesta inviata: riceverai la conferma qui."); S.salaGiorno = r.data; chiudiForm(); location.hash = "#sale"; render(); } catch(e){}
+  };
+}
+
+function renderGiunta(m){
+  let l = [...S.riunioni].sort((a,b) => (a.data + a.dalle).localeCompare(b.data + b.dalle));
+  if (S.filtroG !== "tutte") l = l.filter(x => x.stato === S.filtroG);
+  m.innerHTML = `<div class="row"><h1>Riunioni di Giunta</h1><span class="sp"></span><button class="btn" data-az="proponigiunta">+ Proponi riunione di Giunta</button></div>
+  <div class="tabs">${[["in_attesa","In attesa"],["approvata","Approvate"],["rifiutata","Rifiutate"],["tutte","Tutte"]].map(([k,t]) => `<button data-az="filtrog" data-f="${k}" class="${S.filtroG === k ? "sel" : ""}">${t}</button>`).join("")}</div>
+  ${l.map(x => { const c = x.stato === "in_attesa" ? conflitto({ salaId:x.salaId, data:x.data, dalle:x.dalle, alle:x.alle }) : null; const mia = x.proponente === S.uid;
+    return `<div class="card">
+    <div class="row"><span class="stato ${statoCls(x.stato)}">${ETS[x.stato] || ""}</span><span class="hint">proposta da <b data-uid="${esc(x.proponente || "")}">…</b> · ${esc(quando(x.creato))}</span></div>
+    <div style="margin-top:8px;font-weight:700;text-transform:capitalize">${esc(dataLunga(x.data))} · ore ${esc(oraPunto(x.dalle))}–${esc(oraPunto(x.alle))}</div>
+    <div class="luogo">${esc(nomeSala(x.salaId))}</div>
+    ${x.odg ? `<div style="margin-top:6px"><b>Ordine del giorno</b><div class="note">${esc(x.odg)}</div></div>` : ""}
+    ${x.risposta ? `<p class="hint"><b>Risposta:</b> ${esc(x.risposta)}</p>` : ""}
+    ${x.stato === "approvata" ? `<p><a href="#agenda" data-az="giorno" data-g="${esc(x.data)}">Vedi in agenda →</a></p>` : ""}
+    ${x.stato === "in_attesa" ? `<div class="azioni">
+      ${c ? `<span class="hint" style="color:var(--err)">⚠ ${esc(nomeSala(x.salaId))} occupata ${esc(c.dalle)}–${esc(c.alle)}: modifica orario o sala.</span>` : ""}
+      ${gestore() && !c ? `<button class="btn pic" data-az="appgiunta" data-id="${esc(x.id)}">✓ Approva</button>` : ""}
+      ${(gestore() || mia) ? `<button class="btn sec pic" data-az="modgiunta" data-id="${esc(x.id)}">Modifica</button>` : ""}
+      ${gestore() ? `<input type="text" id="mot_${esc(x.id)}" placeholder="Motivo (facoltativo)" style="width:200px"><button class="btn dan pic" data-az="rifgiunta" data-id="${esc(x.id)}">Rifiuta</button>`
+        : mia ? `<button class="btn dan pic" data-az="ritgiunta" data-id="${esc(x.id)}">Ritira</button>` : ""}
+    </div>` : ""}</div>`; }).join("") || `<div class="card vuoto">Nessuna riunione in questo elenco.</div>`}`;
+}
+function apriPropostaGiunta(x){
+  const r = x || { data:S.giorno, dalle:"10:00", alle:"11:00", salaId:elencoSale()[0].id, odg:"" };
+  const md = $("#modal");
+  md.innerHTML = `<div class="card"><h2>${x ? "Modifica riunione di Giunta" : "Proponi riunione di Giunta"}</h2>
+    <div class="grid2"><div><label>Data</label><input type="date" id="rg_data" value="${esc(r.data)}"></div>
+      <div><label>Sala</label><select id="rg_sala">${elencoSale().map(s2 => `<option value="${esc(s2.id)}" ${s2.id === r.salaId ? "selected" : ""}>${esc(s2.nome)}</option>`).join("")}</select></div>
+      <div><label>Dalle</label><input type="time" id="rg_dalle" value="${esc(r.dalle)}"></div><div><label>Alle</label><input type="time" id="rg_alle" value="${esc(r.alle)}"></div></div>
+    <label>Ordine del giorno</label><textarea id="rg_odg" style="min-height:110px" placeholder="1. …&#10;2. …">${esc(r.odg)}</textarea>
+    <p class="hint" id="rg_info"></p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="rg_ok">${x ? "Salva" : "Invia proposta"}</button><button class="btn sec" id="rg_no">Annulla</button></div></div>`;
+  md.classList.remove("hidden");
+  const leggi = () => ({ data:$("#rg_data").value, salaId:$("#rg_sala").value, dalle:$("#rg_dalle").value, alle:$("#rg_alle").value, odg:$("#rg_odg").value.trim().slice(0,3000) });
+  const info = () => { const v = leggi(); const c = conflitto(v); $("#rg_info").innerHTML = c ? `<span style="color:var(--err)">⚠ ${esc(nomeSala(v.salaId))} è già occupata dalle ${esc(c.dalle)} alle ${esc(c.alle)}.</span>` : (v.data ? "✓ La sala risulta libera." : ""); };
+  ["rg_data","rg_sala","rg_dalle"].forEach(i => $("#" + i).oninput = info);
+  $("#rg_dalle").addEventListener("change", () => { if ($("#rg_alle").value <= $("#rg_dalle").value) $("#rg_alle").value = piuOra($("#rg_dalle").value, 60); info(); });
+  $("#rg_alle").oninput = info; info();
+  $("#rg_no").onclick = chiudiForm;
+  $("#rg_ok").onclick = async () => {
+    const v = leggi();
+    if (!v.data || !v.dalle || !v.alle){ toast("Indica data e orari."); return; }
+    if (v.alle <= v.dalle){ toast("L'orario di fine deve essere dopo l'inizio."); return; }
+    const id = x ? x.id : nuovoId("rg");
+    const doc = x ? Object.assign({}, x, v) : Object.assign(v, { proponente:S.uid || null, stato:"in_attesa", creato:Date.now() });
+    delete doc.id;
+    try { await scrivi("riunioni/" + id, () => S.db.doc("riunioni/" + id).set(doc)); toast(x ? "Riunione aggiornata." : "Proposta inviata."); chiudiForm(); location.hash = "#giunta"; render(); } catch(e){}
+  };
+}
+async function approvaGiunta(x){
+  const c = conflitto({ salaId:x.salaId, data:x.data, dalle:x.dalle, alle:x.alle });
+  if (c){ toast("La sala è occupata in quell'orario: modifica la riunione."); return; }
+  const opz = [];
+  (S.categorie || []).forEach(cat => (cat.opzioni || []).forEach(o => { if (/^giunta$/i.test(o.nome)) opz.push(o.id); }));
+  const evId = nuovoId("ev"), prId = nuovoId("sp");
+  await scrivi("eventi/" + evId, () => S.db.doc("eventi/" + evId).set({ data:x.data, ora:x.dalle, titolo:"Riunione di Giunta", sottotitolo:"ore " + oraPunto(x.dalle) + "–" + oraPunto(x.alle),
+    luogo:nomeSala(x.salaId), note: x.odg ? "Ordine del giorno:\n" + x.odg : "", opzioni:opz, locandine:[], creato:Date.now(), aggiornato:Date.now(), creatoDa:x.proponente || null }));
+  await scrivi("sale_pren/" + prId, () => S.db.doc("sale_pren/" + prId).set({ salaId:x.salaId, data:x.data, dalle:x.dalle, alle:x.alle, motivo:"Riunione di Giunta",
+    richiedente:x.proponente || S.uid || null, stato:"confermata", riunioneId:x.id, creato:Date.now() }));
+  await scrivi("riunioni/" + x.id, () => S.db.doc("riunioni/" + x.id).update({ stato:"approvata", eventoId:evId, prenId:prId, gestitoDa:S.uid || null }));
+}
+
+// ---------------------------------------------------------------- azioni
+const armati = new Map();
+function conferma(btn, testo){
+  // doppio clic per confermare (le finestre di conferma del browser non sono disponibili)
+  const k = btn.dataset.az + ":" + (btn.dataset.id || btn.dataset.c || "") + ":" + (btn.dataset.i || "");
+  if (armati.get(k) > Date.now()){ armati.delete(k); return true; }
+  armati.set(k, Date.now() + 4000);
+  btn.classList.add("arm"); const vecchio = btn.textContent; btn.textContent = testo || "Conferma?";
+  setTimeout(() => { if (btn.isConnected){ btn.classList.remove("arm"); btn.textContent = vecchio; } }, 4000);
+  return false;
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-az]"); if (!b) return;
+  const az = b.dataset.az, id = b.dataset.id, c = b.dataset.c;
+  if (az === "giorno"){ ev.preventDefault(); if (location.hash === "#proposte") location.hash = "#agenda"; vaiA(b.dataset.g); }
+  else if (az === "nuovo" && S.admin) apriForm({ modo:"evento" });
+  else if (az === "proponi") apriForm({ modo:"proposta" });
+  else if (az === "modifica"){ const e = S.eventi.find(x => x.id === id); if (e) apriForm({ modo:"evento", evento:e }); }
+  else if (az === "elimina"){
+    if (!conferma(b, S.admin ? "Confermi eliminazione?" : "Chiedi eliminazione?")) return;
+    if (!S.admin){
+      const e = S.eventi.find(x => x.id === id); if (!e) return;
+      const bid = nuovoId("bz"); const dati = Object.assign({}, e); delete dati.id;
+      await scrivi("bozze/" + bid, () => S.db.doc("bozze/" + bid).set({ azione:"elimina", eventoId:id, dati, autore:S.uid || null, creato:Date.now() }))
+        .then(() => toast("Richiesta di eliminazione inviata all'amministratore.")).catch(()=>{});
+      return;
+    }
+    await scrivi("eventi/" + id, () => S.db.doc("eventi/" + id).delete()).then(() => toast("Impegno eliminato.")).catch(()=>{});
+  }
+  else if (az === "commenti"){ S.aperti.has(id) ? S.aperti.delete(id) : S.aperti.add(id); render(); }
+  else if (az === "commenta"){
+    const t = $("#tc_" + CSS.escape(id)); const testo = (t.value || "").trim().slice(0, 2000); if (!testo) return;
+    b.disabled = true; t.value = "";
+    const path = "commenti/" + S.uid;
+    await scrivi(path, async () => {
+      const s = await S.db.doc(path).get();
+      const items = s.exists ? [...(s.data().items || [])] : [];
+      items.push({ id:nuovoId("c"), eventoId:id, testo, ts:Date.now() });
+      await S.db.doc(path).set({ items });
+    }).catch(()=>{ const t2 = $("#tc_" + CSS.escape(id)); if (t2) t2.value = testo; b.disabled = false; });
+  }
+  else if (az === "approva" || az === "rifiuta" || az === "ritirabz"){
+    const z = S.bozze.find(x => x.id === id); if (!z) return;
+    if (az === "approva"){ await approva(z).then(() => toast("Approvato: ora è visibile a tutti.")).catch(()=>{}); }
+    else { if (!conferma(b, az === "rifiuta" ? "Confermi rifiuto?" : "Confermi?")) return;
+      await scrivi("bozze/" + id, () => S.db.doc("bozze/" + id).delete()).then(() => toast(az === "rifiuta" ? "Modifica rifiutata." : "Richiesta ritirata.")).catch(()=>{}); }
+  }
+  else if (az === "modbozza"){ const z = S.bozze.find(x => x.id === id); if (z) apriForm({ modo:"evento", bozza:z }); }
+  else if (az === "invcomm"){ const el = $("#propTesto"); if (el && S.comments) apriComposer(el, true); }
+  else if (az === "chiudiprop"){ S.propSospesa = null; render(); }
+  else if (az === "approvacomm" && S.admin) apriApprovaCommento();
+  else if (az === "sez"){ SEZ = b.dataset.s; render(); }
+  else if (az === "tema" && S.owner){ S.confBozza = Object.assign(S.confBozza || {}, { colore:b.dataset.c }); document.documentElement.style.setProperty("--acc", b.dataset.c); document.documentElement.style.setProperty("--acc2", b.dataset.c); render(); }
+  else if (az === "addsala" && S.owner){
+    const nome = $("#nuovasala").value.trim(); if (!nome) return; $("#nuovasala").value = "";
+    const n = elencoSale().map(x => Object.assign({}, x)); n.push({ id:nuovoId("sala"), nome:nome.slice(0,80) });
+    await scrivi("config/sale", () => S.db.doc("config/sale").set({ sale:n })).catch(()=>{});
+  }
+  else if (az === "delsala" && S.owner){
+    if (!conferma(b, "Elimina?")) return;
+    await scrivi("config/sale", () => S.db.doc("config/sale").set({ sale: elencoSale().filter(x => x.id !== id) })).catch(()=>{});
+  }
+  else if (az === "richiedisala") apriRichiestaSala();
+  else if (az === "confpren" && gestore()){
+    const x = S.pren.find(y => y.id === id); if (!x) return;
+    if (conflitto(x, x.id)){ toast("La sala è già occupata in quell'orario."); return; }
+    await scrivi("sale_pren/" + id, () => S.db.doc("sale_pren/" + id).update({ stato:"confermata", gestitoDa:S.uid || null })).then(() => toast("Prenotazione confermata.")).catch(()=>{});
+  }
+  else if (az === "rifpren" && gestore()){
+    const mot = (($("#mot_" + CSS.escape(id)) || {}).value || "").trim().slice(0,200);
+    await scrivi("sale_pren/" + id, () => S.db.doc("sale_pren/" + id).update({ stato:"rifiutata", risposta:mot, gestitoDa:S.uid || null })).then(() => toast("Richiesta rifiutata.")).catch(()=>{});
+  }
+  else if (az === "annpren" && gestore()){
+    if (!conferma(b, "Annullo?")) return;
+    await scrivi("sale_pren/" + id, () => S.db.doc("sale_pren/" + id).update({ stato:"annullata", gestitoDa:S.uid || null })).then(() => toast("Prenotazione annullata.")).catch(()=>{});
+  }
+  else if (az === "ritpren"){
+    if (!conferma(b, "Ritiro?")) return;
+    await scrivi("sale_pren/" + id, () => S.db.doc("sale_pren/" + id).delete()).then(() => toast("Richiesta ritirata.")).catch(()=>{});
+  }
+  else if (az === "proponigiunta") apriPropostaGiunta();
+  else if (az === "filtrog"){ S.filtroG = b.dataset.f; render(); }
+  else if (az === "modgiunta"){ const x = S.riunioni.find(y => y.id === id); if (x) apriPropostaGiunta(x); }
+  else if (az === "appgiunta" && gestore()){
+    const x = S.riunioni.find(y => y.id === id); if (!x) return; b.disabled = true;
+    await approvaGiunta(x).then(() => toast("Riunione approvata: inserita in agenda e Sala prenotata.")).catch(() => { b.disabled = false; });
+  }
+  else if (az === "rifgiunta" && gestore()){
+    const mot = (($("#mot_" + CSS.escape(id)) || {}).value || "").trim().slice(0,300);
+    await scrivi("riunioni/" + id, () => S.db.doc("riunioni/" + id).update({ stato:"rifiutata", risposta:mot, gestitoDa:S.uid || null })).then(() => toast("Proposta rifiutata.")).catch(()=>{});
+  }
+  else if (az === "ritgiunta"){
+    if (!conferma(b, "Ritiro?")) return;
+    await scrivi("riunioni/" + id, () => S.db.doc("riunioni/" + id).delete()).then(() => toast("Proposta ritirata.")).catch(()=>{});
+  }
+  else if (az === "salvaconf" && S.owner){ b.disabled = true; await salvaConf().catch(()=>{}); b.disabled = false; }
+  else if (az === "colorebase"){ S.confBozza = Object.assign(S.confBozza || {}, { colore: CONF_DEF.colore }); applicaConf(); document.documentElement.style.setProperty("--acc", CONF_DEF.colore); document.documentElement.style.setProperty("--acc2", CONF_DEF.colore); render(); }
+  else if (az === "mtconta" && S.owner){
+    S.mtData = $("#mt_data").value; if (!S.mtData) return;
+    const q = await S.db.collection("eventi").where("data", "<", S.mtData).get().catch(() => null);
+    S.mtTrovati = q ? q.docs.map(d => d.id) : []; render();
+  }
+  else if (az === "mtelimina" && S.owner){
+    if (!conferma(b, `Elimino ${S.mtTrovati.length} impegni?`)) return;
+    b.disabled = true; let n = 0;
+    for (const id of S.mtTrovati){ try { await scrivi("eventi/" + id, () => S.db.doc("eventi/" + id).delete()); n++; } catch(e){} }
+    S.mtTrovati = null; toast(`${n} impegni eliminati.`); render();
+  }
+  else if (az === "mtproposte" && S.owner){
+    if (!conferma(b, "Confermi la pulizia?")) return;
+    let n = 0;
+    for (const uid of Object.keys(S.proposte)){
+      const path = "proposte/" + uid;
+      await scrivi(path, async () => {
+        const s = await S.db.doc(path).get(); if (!s.exists) return;
+        const items = s.data().items || []; const restano = items.filter(p => p.stato === "in_attesa");
+        n += items.length - restano.length;
+        if (restano.length !== items.length) await S.db.doc(path).set({ items: restano });
+      }).catch(()=>{});
+    }
+    toast(`${n} proposte tolte dall'elenco.`);
+  }
+  else if (az === "mtesporta" && S.owner){
+    b.disabled = true;
+    try {
+      const documenti = {}; let da = 0;
+      for (;;){
+        const { data, error } = await SBX.cl.from("documenti").select("collezione,id,dati").order("collezione").order("id").range(da, da + 999);
+        if (error) throw error;
+        data.forEach(r => documenti[r.collezione + "/" + r.id] = r.dati);
+        if (data.length < 1000) break; da += 1000;
+      }
+      const membri = await SBX.caricaMembri();
+      const testo = JSON.stringify({ creato: iso(new Date()), artefatto: C().titolo, documenti, membri: membri.map(m => ({ email:m.email, nome:m.nome, ruolo:m.ruolo })) }, null, 1);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([testo], { type:"application/json" }));
+      a.download = "backup-agenda-" + iso(new Date()) + ".json"; document.body.append(a); a.click(); a.remove();
+      toast(`Backup scaricato: ${Object.keys(documenti).length} documenti.`);
+    } catch(e){ console.error(e); toast("Backup non riuscito, riprova."); }
+    b.disabled = false;
+  }
+  else if (az === "mtimporta" && S.owner){
+    const f = ($("#mt_imp").files || [])[0]; if (!f){ toast("Scegli prima il file del backup."); return; }
+    if (!conferma(b, "Confermi l'importazione?")) return;
+    const info = $("#mt_impinfo"); b.disabled = true;
+    try {
+      const j = JSON.parse(await f.text()); const docs = j.documenti || j;
+      // proposte e presenze sono legate agli account della vecchia agenda: non si importano
+      const righe = Object.entries(docs).filter(([p, d]) => /^[a-z_]+\/[^/]+$/.test(p) && d && typeof d === "object" && !/^(proposte|persone|commenti)\//.test(p))
+        .map(([p, d]) => { const i = p.indexOf("/"); return { collezione:p.slice(0, i), id:p.slice(i + 1), dati:d }; });
+      if (!righe.length) throw new Error("vuoto");
+      for (let i = 0; i < righe.length; i += 200){
+        const { error } = await SBX.cl.from("documenti").upsert(righe.slice(i, i + 200));
+        if (error) throw error;
+        info.textContent = `Importati ${Math.min(i + 200, righe.length)} di ${righe.length}…`;
+      }
+      if (Array.isArray(j.membri)){
+        const nuovi = j.membri.filter(m => m && m.email && !(SBX.membri || []).some(x => x.email === String(m.email).toLowerCase()))
+          .map(m => ({ email:String(m.email).toLowerCase(), nome:String(m.nome || ""), ruolo:["amministratore","collaboratore","lettore"].includes(m.ruolo) ? m.ruolo : "lettore" }));
+        if (nuovi.length) await SBX.cl.from("membri").insert(nuovi);
+      }
+      toast(`Importazione completata: ${righe.length} documenti. Ricarico la pagina…`);
+      setTimeout(() => location.reload(), 1500);
+    } catch(e){ console.error(e); info.textContent = ""; toast("Importazione non riuscita: controlla che sia il file backup-dati.json."); b.disabled = false; }
+  }
+  else if (az === "esci"){ ev.preventDefault(); await SBX.cl.auth.signOut(); }
+  else if (az === "addmembro" && S.owner){
+    const email = $("#mb_email").value.trim().toLowerCase(), nome = $("#mb_nome").value.trim().slice(0, 80), ruolo = $("#mb_ruolo").value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("Scrivi un'email valida."); return; }
+    b.disabled = true;
+    const { error } = await SBX.cl.from("membri").upsert({ email, nome, ruolo });
+    b.disabled = false;
+    if (error){ toast("Non riesco ad aggiungere il membro."); return; }
+    await SBX.caricaMembri(); toast(`${nome || email} aggiunto. Ora può entrare con «Primo accesso».`); render();
+  }
+  else if (az === "delmembro" && S.owner){
+    if (!conferma(b, "Togli l'accesso?")) return;
+    const { error } = await SBX.cl.from("membri").delete().eq("email", id);
+    if (error){ toast("Operazione non riuscita."); return; }
+    await SBX.caricaMembri(); toast("Accesso tolto."); render();
+  }
+  else if (az === "approvadir" && S.admin){
+    b.disabled = true;
+    await approvaDiretta(b.dataset.uid2, id).then(() => toast("Proposta approvata e inserita in agenda.")).catch(() => { b.disabled = false; });
+  }
+  else if (az === "pendannulla"){
+    if (!conferma(b, "Annullare?")) return;
+    S.pending = S.pending.filter(p => p.id !== id); salvaPending(); render();
+  }
+  else if (az === "pendcomm"){
+    const p = S.pending.find(x => x.id === id); if (!p) return;
+    S.pending = S.pending.filter(x => x.id !== id); salvaPending();
+    S.propSospesa = testoProposta(p); render(); window.scrollTo(0,0);
+  }
+  else if (az === "commshell"){ const card = b.closest(".card"); if (card && S.comments) apriComposer(card, false); }
+  else if (az === "delcomm"){
+    if (!conferma(b, "Elimina?")) return;
+    const path = "commenti/" + b.dataset.uid2;
+    await scrivi(path, async () => {
+      const s = await S.db.doc(path).get(); if (!s.exists) return;
+      await S.db.doc(path).set({ items:(s.data().items || []).filter(x => x.id !== id) });
+    }).catch(()=>{});
+  }
+  else if (az === "aggiornatutti"){
+    await scrivi("impostazioni/aggiorna", () => S.db.doc("impostazioni/aggiorna").set({ ts:Date.now() })).then(() => toast("Avviso di aggiornamento inviato a tutti.")).catch(()=>{});
+  }
+  else if (az === "filtro"){ S.filtro = b.dataset.f; render(); }
+  else if (az === "fxprova"){ S.festaPreview = b.dataset.f || null; avviaFesta(true); render(); if (S.festaPreview) toast("Anteprima visibile solo a te: torna normale ricaricando la pagina o con «Ferma l'anteprima»."); }
+  else if (az === "fxoff"){
+    try { localStorage.setItem("agenda_nofeste", localStorage.getItem("agenda_nofeste") === "1" ? "0" : "1"); } catch(e){}
+    S.festaPreview = null; avviaFesta(true);
+  }
+  else if (az === "salvafeste" && S.owner){
+    const f = {}; let ok = true;
+    FESTE.forEach(x => {
+      const o = { on: $("#fs_on_" + x.id).checked };
+      if (!x.mobile){
+        o.dal = $("#fs_dal_" + x.id).value.trim(); o.al = $("#fs_al_" + x.id).value.trim();
+        if (mmgg(o.dal) === null || mmgg(o.al) === null){ ok = false; toast(`${x.nome}: scrivi le date come gg/mm, per esempio 08/12.`); }
+      }
+      f[x.id] = o;
+    });
+    if (!ok) return;
+    S.confBozza = Object.assign(S.confBozza || {}, { feste:{ attivo:$("#fs_attivo").checked, intensita:$("#fs_int").value, f } });
+    b.disabled = true; await salvaConf().catch(()=>{}); b.disabled = false; avviaFesta(true);
+  }
+  else if (az === "vado" && S.uid){
+    const did = id + "__" + S.uid; b.disabled = true;
+    await scrivi("adesioni/" + did, () => S.db.doc("adesioni/" + did).set({ eventoId:id, uid:S.uid, ts:Date.now() })).then(() => toast("Segnato: ci vai tu.")).catch(() => { b.disabled = false; });
+  }
+  else if (az === "nonvado" && S.uid){
+    const did = id + "__" + S.uid;
+    await scrivi("adesioni/" + did, () => S.db.doc("adesioni/" + did).delete()).catch(()=>{});
+  }
+  else if (az === "apri"){ S.giorno = b.dataset.g; if (location.hash !== "#agenda") location.hash = "#agenda"; vaiA(b.dataset.g); window.scrollTo(0, 0); }
+  else if (az === "mesenav"){ S.mese = b.dataset.m; render(); }
+  else if (az === "quick"){ try { Object.assign(S.fl, JSON.parse(b.dataset.f)); } catch(e){} if (vista() === "elenco" || vista() === "mese") render(); }
+  else if (az === "accetta"){
+    const p = (S.proposte[b.dataset.uid2] || []).find(x => x.id === id); if (!p) return;
+    apriForm({ modo:"evento", proposta:{ data:p.data, ora:p.ora, titolo:p.titolo, sottotitolo:p.sottotitolo, luogo:p.luogo, note:p.note, opzioni:[], locandine:p.locandine || [] }, daProposta:{ uid:b.dataset.uid2, id } });
+  }
+  else if (az === "respingi"){
+    const mot = ($("#mot_" + CSS.escape(id)) || {}).value || "";
+    await aggiornaProposta(b.dataset.uid2, id, p => Object.assign(p, { stato:"respinta", risposta:mot.trim().slice(0, 500) })).then(() => toast("Proposta rifiutata.")).catch(()=>{});
+  }
+  else if (az === "ritira"){
+    if (!conferma(b, "Confermi?")) return;
+    await aggiornaProposta(S.uid, id, () => null).then(() => toast("Proposta ritirata.")).catch(()=>{});
+  }
+  else if (az === "copia"){
+    const t = $("#testo").textContent;
+    try { await navigator.clipboard.writeText(t); toast("Testo copiato: incollalo in WhatsApp."); }
+    catch(e){ const r = document.createRange(); r.selectNodeContents($("#testo")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Testo selezionato: premi Ctrl+C (o Copia)."); }
+  }
+  else if (az === "addcat"){
+    const nome = $("#nuovacat").value.trim(); if (!nome) return; $("#nuovacat").value = "";
+    const n = clona(); n.push({ id:nuovoId("cat"), nome:nome.slice(0,80), mostraNome:$("#nuovacatmostra").checked, opzioni:[] });
+    await salvaCategorie(n).catch(()=>{});
+  }
+  else if (az === "delcat"){
+    if (!conferma(b, "Elimina tutta la categoria?")) return;
+    await salvaCategorie(clona().filter(x => x.id !== c)).catch(()=>{});
+  }
+  else if (az === "etichetta"){
+    const n = clona(); const k = n.find(x => x.id === c); if (k) k.mostraNome = !k.mostraNome; await salvaCategorie(n).catch(()=>{});
+  }
+  else if (az === "addopz"){
+    const inp = $("#nuova_" + CSS.escape(c)); const nome = inp.value.trim(); if (!nome) return; inp.value = "";
+    const n = clona(); const k = n.find(x => x.id === c); if (!k) return;
+    (k.opzioni = k.opzioni || []).push({ id:nuovoId("o"), nome:nome.slice(0,80) });
+    await salvaCategorie(n).catch(()=>{});
+  }
+  else if (az === "delopz" || az === "su" || az === "giu"){
+    if (az === "delopz" && !conferma(b, "Elimina?")) return;
+    const n = clona(); const k = n.find(x => x.id === c); if (!k) return; const i = +b.dataset.i;
+    if (az === "delopz") k.opzioni.splice(i, 1);
+    else { const j = az === "su" ? i - 1 : i + 1; if (j < 0 || j >= k.opzioni.length) return; [k.opzioni[i], k.opzioni[j]] = [k.opzioni[j], k.opzioni[i]]; }
+    await salvaCategorie(n).catch(()=>{});
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && Form) chiudiForm(); });
+</script>
+</body>
+</html>
