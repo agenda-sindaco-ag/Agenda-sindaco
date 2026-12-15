@@ -465,9 +465,7 @@ function vista(){ const h = location.hash.replace("#",""); return ["agenda","mia
     S.collab = !S.admin && w === true;
     S.staff = S.admin || S.collab;
   }
-  $("#ruolo").textContent = { proprietario:"Amministratore", amministratore:"Amministratore", collaboratore:"Collaboratore" }[SBX.ruolo] || "Lettore";
-  document.querySelectorAll(".solostaff").forEach(e => e.classList.toggle("hidden", !S.staff));
-  $("#navImp").classList.toggle("hidden", !S.owner);
+  applicaVista(null);
 
   avviaConsegna();
   if (S.staff) avviaSaleGiunta();
@@ -583,6 +581,9 @@ function render(){
   disegna(m, v);
   if (S.propSospesa) m.insertAdjacentHTML("afterbegin", htmlPropBox());
   if (S.pending.length && !S.staff) m.insertAdjacentHTML("afterbegin", htmlPending());
+  if (SBX.vista) m.insertAdjacentHTML("afterbegin", `<div class="avviso" style="border-color:#7a4fa3;background:color-mix(in srgb,var(--card) 88%,#7a4fa3)"><div class="row">
+    <span style="flex:1">👁 Stai vedendo l'agenda come la vede un <b>${esc(NOMI_VISTA[SBX.vista])}</b>. Questa anteprima la vedi solo tu; quello che fai vale comunque con il tuo account.</span>
+    <button class="btn pic" data-az="vista" data-r="">Torna alla tua vista</button></div></div>`);
   for (const [k, val] of Object.entries(salvati)){ const x = document.getElementById(k); if (x && !x.value) x.value = val; }
   if (focusId){ const x = document.getElementById(focusId); if (x) x.focus(); }
   riempiNomi();
@@ -1099,6 +1100,7 @@ function renderMese(m){
 
 function renderProposte(m){
   let lista = tutteProposte();
+  if (!S.staff) lista = lista.filter(p => p.uid === S.uid);
   if (S.staff && S.filtro !== "tutte") lista = lista.filter(p => p.stato === S.filtro);
   const ET = { in_attesa:"In attesa", accettata:"Accettata", respinta:"Rifiutata" };
   m.innerHTML = `
@@ -1158,7 +1160,7 @@ function renderPromemoria(m){
 let SEZ = "generale";
 function renderImpostazioni(m){
   const c = Object.assign(C(), S.confBozza || {});
-  const tabs = [["generale","Generale"],["permessi","Permessi"],["categorie","Categorie e opzioni"],["sale","Sale"],["gestori","Chi conferma"],["feste","Sfondi festivi"],["manutenzione","Manutenzione"],["accessi","Membri"]];
+  const tabs = [["generale","Generale"],["permessi","Permessi"],["categorie","Categorie e opzioni"],["sale","Sale"],["gestori","Chi conferma"],["feste","Sfondi festivi"],["manutenzione","Manutenzione"],["accessi","Membri"]].concat(SBX.ruolo === "proprietario" ? [["vista","Vista"]] : []);
   const chk = (k, t, d) => `<label style="font-weight:400;display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" data-conf="${k}" ${c[k] ? "checked" : ""} style="margin-top:4px"><span><b>${t}</b>${d ? `<br><span class="hint">${d}</span>` : ""}</span></label>`;
   let corpo = "";
   if (SEZ === "generale") corpo = `<div class="card"><h2>Generale</h2>
@@ -1213,6 +1215,10 @@ function renderImpostazioni(m){
     ${S.persone.filter(id => id !== S.uid).map(id => `<label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-gest="${esc(id)}" ${(c.gestori || []).includes(id) ? "checked" : ""}><span data-uid="${esc(id)}">…</span></label>`).join("") || `<p class="hint">Nessun'altra persona ha ancora aperto l'agenda.</p>`}
     <div class="row" style="margin-top:12px"><button class="btn" data-az="salvaconf">Salva</button></div></div>`;
   else if (SEZ === "accessi") corpo = htmlMembri();
+  else if (SEZ === "vista" && SBX.ruolo === "proprietario") corpo = `<div class="card"><h2>Vista</h2>
+    <p class="hint">Guarda l'agenda come la vedono gli altri: menu, pulsanti, impegni condivisi e proposte cambiano secondo il ruolo. Solo tu hai questa scheda e nessuno sa che la stai usando. Per tornare indietro usa «Torna alla tua vista» in cima alla pagina.</p>
+    <div class="row">${["amministratore","collaboratore","lettore"].map(r => `<button class="btn sec" data-az="vista" data-r="${r}">👁 Come ${esc(NOMI_VISTA[r])}</button>`).join("")}</div>
+    <p class="hint" style="margin-top:12px">In «La mia agenda» continui a vedere i tuoi impegni e appunti: quelli privati degli altri non sono visibili a nessuno, nemmeno a te.</p></div>`;
   else { const t = document.createElement("div"); renderCategorie(t); corpo = t.innerHTML.replace(/<h1>[^<]*<\/h1>/, ""); }
   m.innerHTML = `<h1>⚙ Impostazioni</h1>
     <div class="tabs">${tabs.map(([k,l]) => `<button data-az="sez" data-s="${k}" class="${SEZ === k ? "sel" : ""}">${l}</button>`).join("")}</div>
@@ -1277,6 +1283,20 @@ function renderCategorie(m){
       <button class="btn" data-az="addcat">+ Aggiungi categoria</button></div></div>`;
 }
 
+// ---------------------------------------------------------------- vista (anteprima per ruolo, solo per la proprietaria)
+const NOMI_VISTA = { amministratore:"Amministratore", collaboratore:"Collaboratore", lettore:"Lettore" };
+function applicaVista(r){
+  SBX.vista = SBX.ruolo === "proprietario" && NOMI_VISTA[r] ? r : null;
+  const eff = SBX.vista || SBX.ruolo;
+  S.admin = ["proprietario", "amministratore"].includes(eff);
+  S.owner = S.admin;
+  S.collab = eff === "collaboratore";
+  S.staff = S.admin || S.collab;
+  $("#ruolo").textContent = { proprietario:"Amministratore", amministratore:"Amministratore", collaboratore:"Collaboratore" }[eff] || "Lettore";
+  document.querySelectorAll(".solostaff").forEach(e => e.classList.toggle("hidden", !S.staff));
+  $("#navImp").classList.toggle("hidden", !S.owner);
+  if (S.collab) $("#navProm").classList.toggle("hidden", !C().collabPromemoria);
+}
 // ---------------------------------------------------------------- la mia agenda
 // Ogni persona vede gli impegni a cui ha aderito (o dove compare il suo nome tra i Partecipanti)
 // e i propri appuntamenti personali. Spunte, appunti e documenti restano privati,
@@ -1294,7 +1314,7 @@ function mieiImpegni(){
 const VIS = { privato:["Privato","solo tu","#7a4fa3"], istituzionale:["Istituzionale","Giunta e segreteria","#1f6b4a"], pubblico:["Pubblico","tutti i membri dell'agenda","#1f5fa8"] };
 const colVis = p => VIS[visDi(p)][2];
 const visDi = p => VIS[p && p.visibilita] ? p.visibilita : "privato";
-const condiviso = p => visDi(p) !== "privato";
+const condiviso = p => visDi(p) === "pubblico" || (visDi(p) === "istituzionale" && S.staff);
 const tagVis = p => { const v = visDi(p); return `<span class="tchip" style="background:${VIS[v][2]};border-color:${VIS[v][2]};color:#fff">${v === "privato" ? "🔒 " : v === "pubblico" ? "🌐 " : "🏛 "}${VIS[v][0]}</span>`; };
 const firmati = new Map();
 function htmlDocs(list){
@@ -2002,6 +2022,7 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-az]"); if (!b) return;
   const az = b.dataset.az, id = b.dataset.id, c = b.dataset.c;
   if (await clickMia(az, b, id)) return;
+  if (az === "vista"){ applicaVista(b.dataset.r || null); if (!SBX.vista){ SEZ = "vista"; location.hash = "#impostazioni"; } else location.hash = "#agenda"; render(); window.scrollTo(0, 0); return; }
   if (az === "giorno"){ ev.preventDefault(); if (location.hash === "#proposte") location.hash = "#agenda"; vaiA(b.dataset.g); }
   else if (az === "nuovo" && S.admin) apriForm({ modo:"evento" });
   else if (az === "proponi") apriForm({ modo:"proposta" });
