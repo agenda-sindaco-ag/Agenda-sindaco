@@ -129,6 +129,7 @@ pre.wa{white-space:pre-wrap;background:#e7f7dc;color:#1f1d1b;border:1px solid #c
   <div class="brand"><span id="titoloApp">Agenda del Sindaco</span><span class="ruolo" id="ruolo"></span></div>
   <nav id="nav">
     <a href="#agenda" data-v="agenda">Agenda</a>
+    <a href="#mia" data-v="mia">La mia agenda</a>
     <a href="#elenco" data-v="elenco">Elenco</a>
     <a href="#mese" data-v="mese">Mese</a>
     <a href="#proposte" data-v="proposte">Proposte <span class="badge hidden" id="nprop"></span></a>
@@ -414,7 +415,7 @@ const S = {
   giorno: iso(new Date()), settimana:null, eventi:[], caricato:false, errore:"",
   categorie:null, proposte:{}, commenti:{}, aperti:new Set(), filtro:"in_attesa", aggiornamento:false,
   nomi:{}, owner:false, sale:null, pren:[], riunioni:[], persone:[], filtroG:"in_attesa", conf:null, confBozza:null, bozze:[], collab:false, staff:false, pending:[], adminOnline:false, consegnando:new Set(),
-  adesioni:[], fl:{ q:"", tipo:"", part:"", stato:"", periodo:"prossimi" }, mese:null
+  adesioni:[], fl:{ q:"", tipo:"", part:"", stato:"", periodo:"prossimi" }, mese:null, pers:[], miaPer:"prossimi", legami:{}
 };
 let unsubSett = null;
 const CONF_DEF = { titolo:"Agenda del Sindaco", ente:"", intestazione:"PROMEMORIA AGENDA", etichettaAgg:"AGGIORNAMENTO", colore:"#7a1f2b",
@@ -431,7 +432,7 @@ function applicaConf(){
   avviaFesta();
 }
 
-function vista(){ const h = location.hash.replace("#",""); return ["agenda","elenco","mese","proposte","promemoria","categorie","approvazioni","impostazioni","sale","giunta"].includes(h) ? h : "agenda"; }
+function vista(){ const h = location.hash.replace("#",""); return ["agenda","mia","elenco","mese","proposte","promemoria","categorie","approvazioni","impostazioni","sale","giunta"].includes(h) ? h : "agenda"; }
 
 // ---------------------------------------------------------------- avvio
 (async function avvio(){
@@ -476,6 +477,8 @@ function vista(){ const h = location.hash.replace("#",""); return ["agenda","ele
   S.db.collection("commenti").onSnapshot(s => {
     S.commenti = {}; s.docs.forEach(d => S.commenti[d.id] = (d.data().items || [])); render();
   }, e => console.error(e));
+  S.db.collection("personale").onSnapshot(s => { S.pers = s.docs.map(d => Object.assign({ id:d.id }, d.data())); render(); }, e => console.error(e));
+  S.db.doc("impostazioni/legami").onSnapshot(s => { S.legami = s.exists ? s.data() : {}; render(); }, e => console.error(e));
   S.db.collection("adesioni").onSnapshot(s => { S.adesioni = s.docs.map(d => Object.assign({ id:d.id }, d.data())); render(); }, e => console.error(e));
   if (S.staff){
     S.db.collection("bozze").onSnapshot(s => { S.bozze = s.docs.map(d => Object.assign({ id:d.id }, d.data())); render(); }, e => console.error(e));
@@ -577,11 +580,13 @@ function render(){
   for (const [k, val] of Object.entries(salvati)){ const x = document.getElementById(k); if (x && !x.value) x.value = val; }
   if (focusId){ const x = document.getElementById(focusId); if (x) x.focus(); }
   riempiNomi();
+  firmaDocs();
 }
 function disegna(m, v){
   if (S.errore && !S.caricato){ m.innerHTML = `<div class="card vuoto">${esc(S.errore)}</div>`; return; }
   if (!S.caricato || S.categorie === null){ m.innerHTML = `<div class="card vuoto">Caricamento dell'agenda…</div>`; return; }
   if (v === "agenda") renderAgenda(m);
+  else if (v === "mia") renderMia(m);
   else if (v === "elenco") renderElenco(m);
   else if (v === "mese") renderMese(m);
   else if (v === "proposte") renderProposte(m);
@@ -621,7 +626,7 @@ function htmlEvento(e){
       ${e.sottotitolo ? `<div class="sub">${esc(e.sottotitolo)}</div>` : ""}
       ${e.luogo ? `<div class="luogo">${esc(e.luogo)}</div>` : ""}
       ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}
-      ${cats}${htmlLocandine(e.locandine)}${htmlSovrap(e)}${htmlCompetenza(e)}${htmlAdesioni(e)}
+      ${cats}${htmlLocandine(e.locandine)}${htmlSovrap(e)}${htmlCompetenza(e)}${htmlAdesioni(e)}${htmlCondivisi(e)}
       <div class="azioni">
         <button class="btn sec pic" data-az="commenti" data-id="${esc(e.id)}">💬 Commenti${comm.length ? ` (${comm.length})` : ""}</button>
         ${S.staff ? `<button class="btn sec pic" data-az="modifica" data-id="${esc(e.id)}">Modifica</button>
@@ -664,6 +669,7 @@ function renderAgenda(m){
   ${S.errore ? `<div class="avviso">${esc(S.errore)}</div>` : ""}
   ${S.categorie.length === 0 && S.staff ? `<div class="avviso">Non ci sono ancora categorie (Partecipanti, Celebra…): aggiungile da <a href="#impostazioni">Impostazioni</a>.</div>` : ""}
   ${ev.map(htmlEvento).join("") || `<div class="card vuoto">Nessun impegno approvato per questa giornata.</div>`}
+  ${htmlPersCondivisi(S.giorno)}
   ${S.staff ? S.bozze.filter(z => z.azione === "nuovo" && z.dati && z.dati.data === S.giorno).map(htmlBozza).join("") : ""}`;
   $("#scegli").onchange = e => { if (e.target.value) vaiA(e.target.value); };
 }
@@ -1218,11 +1224,13 @@ function htmlMembri(){
   const io = SBX.sess && SBX.sess.user.email.toLowerCase();
   const l = SBX.membri || [];
   return `<div class="card"><h2>Membri e ruoli</h2>
+    <p class="hint">«In agenda come» collega la persona al suo nome tra i Partecipanti: gli impegni dove compare quel nome finiscono nella sua «La mia agenda».</p>
     <p class="hint">Solo le persone in questo elenco possono entrare. Dopo averle aggiunte, mandagli l'indirizzo dell'agenda: al primo ingresso scrivono la loro email, scelgono una password e premono «Primo accesso».</p>
     ${l.map(m => `<div class="opz" style="flex-wrap:wrap"><span><b>${esc(m.nome || "—")}</b> <span class="hint">${esc(m.email)}${m.user_id ? "" : " · non è ancora entrato"}</span></span>
       ${m.ruolo === "proprietario" || m.email === io ? `<span class="stato accettata">${esc(m.ruolo === "proprietario" ? "Proprietario" : (RUOLI_M.find(r => r[0] === m.ruolo) || [,""])[1].split(" –")[0])}${m.email === io ? " (tu)" : ""}</span>`
         : `<select data-mruolo="${esc(m.email)}" style="width:auto;padding:4px 6px">${RUOLI_M.map(([k, t]) => `<option value="${k}" ${m.ruolo === k ? "selected" : ""}>${esc(t.split(" –")[0])}</option>`).join("")}</select>
-        <button class="mini x" data-az="delmembro" data-id="${esc(m.email)}">✕ Togli</button>`}</div>`).join("") || `<p class="hint">Nessun membro.</p>`}
+        <button class="mini x" data-az="delmembro" data-id="${esc(m.email)}">✕ Togli</button>`}
+      <select data-mlegame="${esc(m.email)}" style="width:auto;padding:4px 6px" title="Nome tra i Partecipanti" aria-label="Nome tra i Partecipanti"><option value="">In agenda come: —</option>${elencoPart().map(o => `<option value="${esc(o.id)}" ${(S.legami || {})[m.email] === o.id ? "selected" : ""}>In agenda come: ${esc(o.nome)}</option>`).join("")}</select></div>`).join("") || `<p class="hint">Nessun membro.</p>`}
     <h3 style="font-size:15px;margin:16px 0 0">Aggiungi una persona</h3>
     <div class="grid2"><div><label for="mb_email">Email</label><input type="text" id="mb_email" inputmode="email" autocomplete="off"></div>
       <div><label for="mb_nome">Nome da mostrare</label><input type="text" id="mb_nome" placeholder="es. Ass. Riccobene"></div></div>
@@ -1263,6 +1271,226 @@ function renderCategorie(m){
       <label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="nuovacatmostra" checked> nome visibile nel promemoria</label>
       <button class="btn" data-az="addcat">+ Aggiungi categoria</button></div></div>`;
 }
+
+// ---------------------------------------------------------------- la mia agenda
+// Ogni persona vede gli impegni a cui ha aderito (o dove compare il suo nome tra i Partecipanti)
+// e i propri appuntamenti personali. Spunte, appunti e documenti restano privati,
+// a meno che la persona scelga una visibilità istituzionale (Giunta) o pubblica (tutti i membri).
+const mioId = id => id.startsWith(S.uid + "__");
+const mieiPers = () => S.pers.filter(p => mioId(p.id));
+const miaEmail = () => (SBX.sess && SBX.sess.user.email || "").toLowerCase();
+const miaOpz = () => (S.legami || {})[miaEmail()] || "";
+const persDi = eid => mieiPers().find(p => p.eventoId === eid);
+function mieiImpegni(){
+  const op = miaOpz();
+  const ev = S.eventi.filter(e => S.adesioni.some(a => a.eventoId === e.id && a.uid === S.uid) || (op && (e.opzioni || []).includes(op)))
+    .map(e => ({ k:"ev", id:e.id, data:e.data, ora:e.ora, titolo:e.titolo, luogo:e.luogo, sotto:e.sottotitolo, p:persDi(e.id) }));
+  return ev.concat(mieiPers().filter(p => p.tipo === "mio").map(p => ({ k:"mio", id:p.id, data:p.data, ora:p.ora, titolo:p.titolo, luogo:p.luogo, sotto:"", p })));
+}
+const VIS = { privato:["Privato","solo tu","#7a4fa3"], istituzionale:["Istituzionale","Giunta e segreteria","#1f6b4a"], pubblico:["Pubblico","tutti i membri dell'agenda","#1f5fa8"] };
+const colVis = p => VIS[visDi(p)][2];
+const visDi = p => VIS[p && p.visibilita] ? p.visibilita : "privato";
+const condiviso = p => visDi(p) !== "privato";
+const tagVis = p => { const v = visDi(p); return `<span class="tchip" style="background:${VIS[v][2]};border-color:${VIS[v][2]};color:#fff">${v === "privato" ? "🔒 " : v === "pubblico" ? "🌐 " : "🏛 "}${VIS[v][0]}</span>`; };
+const firmati = new Map();
+function htmlDocs(list){
+  if (!list || !list.length) return "";
+  return `<div class="thumbs">${list.map(a => /^audio\//.test(a.tipo || "")
+    ? `<div style="flex-basis:100%"><span class="hint">🎙 ${esc(a.nome)}</span><br><audio controls preload="none" data-doc="${esc(a.path)}" style="width:100%;max-width:360px"></audio></div>`
+    : `<a class="pdf" data-doc="${esc(a.path)}" href="#" target="_blank" rel="noopener">📎 ${esc(a.nome)}</a>`).join("")}</div>`;
+}
+async function firmaDocs(){
+  for (const el of document.querySelectorAll("[data-doc]")){
+    const p = el.dataset.doc; let u = firmati.get(p);
+    if (!u || u.t < Date.now()){
+      const { data } = await SBX.cl.storage.from("documenti").createSignedUrl(p, 3600);
+      if (!data) continue;
+      u = { url:data.signedUrl, t:Date.now() + 50 * 60000 }; firmati.set(p, u);
+    }
+    if (el.tagName === "AUDIO"){ if (el.getAttribute("src") !== u.url) el.src = u.url; } else el.href = u.url;
+  }
+}
+function htmlCondivisi(e){
+  const l = S.pers.filter(p => p.eventoId === e.id && condiviso(p) && !mioId(p.id) && (p.appunti || (p.allegati || []).length || p.fatto));
+  if (!l.length) return "";
+  return `<div style="margin-top:10px">${l.map(p => `<div style="margin-bottom:8px;border-left:4px solid ${colVis(p)};padding-left:10px">${tagVis(p)}
+    <span class="chiplab">Appunti di <b data-uid="${esc(p.uid)}">…</b>${p.fatto ? " · ✓ fatto" : ""}</span>
+    ${p.appunti ? `<div class="note">${esc(p.appunti)}</div>` : ""}${htmlDocs(p.allegati)}</div>`).join("")}</div>`;
+}
+function htmlPersCondivisi(giorno){
+  return S.pers.filter(p => p.tipo === "mio" && condiviso(p) && !mioId(p.id) && p.data === giorno).map(p => `<div class="card ev" style="border-left:6px solid ${colVis(p)}">
+    <div>${p.ora ? `<div class="ora">${esc(oraPunto(p.ora))}</div>` : `<div class="ora tg">Tutto il<br>giorno</div>`}</div>
+    <div><span class="tchip">Appuntamento di <b data-uid="${esc(p.uid)}">…</b></span>${tagVis(p)}
+      <div class="tit">${esc(p.titolo)}</div>${p.luogo ? `<div class="luogo">${esc(p.luogo)}</div>` : ""}
+      ${p.appunti ? `<div class="note">${esc(p.appunti)}</div>` : ""}${htmlDocs(p.allegati)}</div></div>`).join("");
+}
+function renderMia(m){
+  const oggi = iso(new Date()), tutti = mieiImpegni();
+  const l = tutti.filter(x => S.miaPer === "passati" ? x.data < oggi : x.data >= oggi)
+    .sort((a, b) => { const ka = a.data + (a.ora || "99"), kb = b.data + (b.ora || "99"); return S.miaPer === "passati" ? kb.localeCompare(ka) : ka.localeCompare(kb); });
+  const daSpuntare = tutti.filter(x => x.data < oggi && !(x.p && x.p.fatto)).length;
+  let ultimo = "", corpo = "";
+  for (const x of l){
+    if (x.data !== ultimo){ corpo += `<div class="gh">${esc(dataLunga(x.data))}</div>`; ultimo = x.data; }
+    const p = x.p || {};
+    corpo += `<div class="li" style="cursor:default;grid-template-columns:28px 54px minmax(0,1fr);border-left:5px solid ${x.k === "mio" || x.p ? colVis(p) : "var(--line)"};padding-left:8px">
+      <input type="checkbox" data-fatto="${esc(x.k)}|${esc(x.id)}" ${p.fatto ? "checked" : ""} aria-label="Segna come fatto" style="width:22px;height:22px;margin:2px 0 0">
+      <div class="ora" style="font-size:15px">${x.ora ? esc(oraPunto(x.ora)) : "—"}</div>
+      <div>${x.k === "mio" ? `<span class="tchip">Personale</span>` : ""}${x.k === "mio" || x.p ? tagVis(p) : ""}
+        <div class="tit" style="${p.fatto ? "text-decoration:line-through;opacity:.65" : ""}">${esc(x.titolo)}</div>
+        ${x.sotto ? `<div class="sub">${esc(x.sotto)}</div>` : ""}${x.luogo ? `<div class="luogo">${esc(x.luogo)}</div>` : ""}
+        ${p.appunti ? `<div class="note" style="margin-top:6px;border-left:3px solid var(--oro);padding-left:8px">${esc(p.appunti)}</div>` : ""}
+        ${htmlDocs(p.allegati)}
+        <div class="azioni"><button class="btn sec pic" data-az="miaapri" data-k="${x.k}" data-id="${esc(x.id)}">📝 Appunti e allegati</button></div></div></div>`;
+  }
+  m.innerHTML = `<div class="row"><h1>La mia agenda</h1><span class="sp"></span><button class="btn" data-az="mianuovo">+ Appuntamento personale</button></div>
+  <div class="row" style="gap:6px;margin:6px 0">${Object.values(VIS).map(([n, chi, c]) => `<span class="tchip" style="background:${c};border-color:${c};color:#fff">${n}</span><span class="hint" style="margin-right:8px">${chi}</span>`).join("")}</div>
+  <p class="hint">Qui trovi gli impegni a cui hai detto «Vado io»${miaOpz() ? ` e quelli in cui compari come «${esc(nomeOpz(miaOpz()))}»` : ""}, più i tuoi appuntamenti personali. Ogni voce è privata finché non scegli tu di renderla istituzionale (la vedono Giunta e segreteria) o pubblica (la vedono tutti i membri).</p>
+  <div class="tabs"><button data-az="miaper" data-f="prossimi" class="${S.miaPer === "prossimi" ? "sel" : ""}">Da oggi</button>
+    <button data-az="miaper" data-f="passati" class="${S.miaPer === "passati" ? "sel" : ""}">Passati${daSpuntare ? ` · ${daSpuntare} da spuntare` : ""}</button></div>
+  <div class="card">${corpo || `<div class="vuoto">Nessun impegno. Premi «Vado io» su un impegno dell'agenda, oppure aggiungi un appuntamento personale.</div>`}</div>`;
+}
+function datiMia(k, id){
+  if (k === "ev"){ const p = persDi(id); return { docId: p ? p.id : S.uid + "__ev__" + id, p: p || { eventoId:id }, ev: S.eventi.find(e => e.id === id) }; }
+  if (k === "mio"){ const p = mieiPers().find(x => x.id === id); return { docId:id, p: p || {} }; }
+  return { docId: S.uid + "__p__" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p: { tipo:"mio", data:S.giorno }, nuovo:true };
+}
+async function salvaPers(docId, dati){
+  dati.uid = S.uid; dati.aggiornato = Date.now();
+  await scrivi("personale/" + docId, () => S.db.doc("personale/" + docId).set(dati));
+}
+let Mia = null;
+function apriMia(k, id){
+  const d = datiMia(k, id), p = d.p, pers = k !== "ev";
+  Mia = { k, docId:d.docId, base:p, allegati:[...(p.allegati || [])], prima:(p.allegati || []).map(a => a.path) };
+  const voce = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const md = $("#modal");
+  md.innerHTML = `<div class="card">
+    <h2>${d.nuovo ? "Nuovo appuntamento personale" : esc(pers ? p.titolo || "Appuntamento personale" : d.ev ? d.ev.titolo : "Impegno")}</h2>
+    ${!pers && d.ev ? `<p class="hint" style="margin-top:0;text-transform:capitalize">${esc(dataLunga(d.ev.data))}${d.ev.ora ? " · ore " + esc(oraPunto(d.ev.ora)) : ""}${d.ev.luogo ? " · " + esc(d.ev.luogo) : ""}</p>` : ""}
+    ${pers ? `<div class="grid2">
+      <div><label for="mi_data">Data *</label><input type="date" id="mi_data" value="${esc(p.data || "")}"></div>
+      <div><label for="mi_ora">Orario</label><input type="time" id="mi_ora" value="${esc(p.ora || "")}"></div></div>
+      <label for="mi_tit">Titolo *</label><div class="row"><input type="text" id="mi_tit" value="${esc(p.titolo || "")}" style="flex:1;width:auto">${voce ? `<button class="btn sec pic" type="button" data-az="detta" data-t="mi_tit">🎤 Detta</button>` : ""}</div>
+      <label for="mi_luogo">Luogo</label><input type="text" id="mi_luogo" value="${esc(p.luogo || "")}">` : ""}
+    <label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:14px 0 0"><input type="checkbox" id="mi_fatto" ${p.fatto ? "checked" : ""} style="width:20px;height:20px"> <b>Fatto</b></label>
+    <label for="mi_app">Appunti: cosa è successo, cosa resta da fare</label>
+    <textarea id="mi_app" style="min-height:120px">${esc(p.appunti || "")}</textarea>
+    <div class="row" style="margin-top:6px">${voce ? `<button class="btn sec pic" type="button" data-az="detta" data-t="mi_app">🎤 Detta gli appunti</button>` : `<span class="hint">Per dettare usa il microfono della tastiera del telefono.</span>`}</div>
+    <fieldset><legend>Allegati e vocali</legend>
+      <div id="mi_docs"></div>
+      <div class="row" style="margin-top:8px"><input type="file" id="mi_file" multiple style="flex:1;width:auto">
+        ${window.MediaRecorder ? `<button class="btn sec pic" type="button" data-az="registra">🎙 Registra un vocale</button>` : ""}</div>
+      <div class="hint" id="mi_up"></div>
+    </fieldset>
+    <label for="mi_vis">Chi può vederlo</label>
+    <select id="mi_vis">${Object.entries(VIS).map(([k, [n, chi]]) => `<option value="${k}" ${visDi(p) === k ? "selected" : ""}>${n} – ${chi}</option>`).join("")}</select>
+    <div class="row" style="margin-top:6px;gap:6px">${Object.values(VIS).map(([n, chi, c]) => `<span class="tchip" style="background:${c};border-color:${c};color:#fff">${n}</span>`).join("")}</div>
+    <div class="hint">Vale per ${pers ? "l'appuntamento, " : ""}la spunta, gli appunti e gli allegati${pers ? "" : ", che compaiono sotto l'impegno in agenda"}.</div>
+    <div class="row" style="margin-top:16px"><button class="btn" data-az="miasalva">Salva</button><button class="btn sec" data-az="miachiudi">Annulla</button>
+      <span class="sp"></span>${pers && !d.nuovo ? `<button class="btn dan pic" data-az="miaelimina">Elimina</button>` : ""}</div></div>`;
+  md.classList.remove("hidden");
+  disegnaMiaDocs();
+  $("#mi_file").onchange = async ev => { await caricaDoc([...ev.target.files]); ev.target.value = ""; };
+}
+function disegnaMiaDocs(){
+  const box = $("#mi_docs"); if (!box || !Mia) return;
+  box.innerHTML = Mia.allegati.map((a, i) => `<div class="opz"><span>${/^audio\//.test(a.tipo || "") ? "🎙" : "📎"} ${esc(a.nome)}</span><button class="mini x" type="button" data-az="miatogli" data-i="${i}">✕ togli</button></div>`).join("") || `<p class="hint" style="margin:0">Nessun allegato.</p>`;
+}
+async function caricaDoc(files){
+  const info = $("#mi_up");
+  for (const f of files){
+    if (f.size > 25 * 1024 * 1024){ toast(`${f.name}: file troppo grande (max 25 MB)`); continue; }
+    if (info) info.textContent = `Caricamento di ${f.name}…`;
+    const est = (f.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
+    const path = `${S.uid}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${est}`;
+    const { error } = await SBX.cl.storage.from("documenti").upload(path, f, { contentType: f.type || "application/octet-stream" });
+    if (error){ console.error(error); toast(`Caricamento di ${f.name} non riuscito`); continue; }
+    if (Mia) Mia.allegati.push({ path, nome:f.name.slice(0, 120), tipo:f.type || "" });
+    disegnaMiaDocs();
+  }
+  if (info) info.textContent = "";
+}
+let detto = null;
+function detta(id, btn){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (detto){ detto.stop(); return; }
+  const t = document.getElementById(id); if (!SR || !t) return;
+  const testo = btn.textContent;
+  detto = new SR(); detto.lang = "it-IT"; detto.continuous = true; detto.interimResults = false;
+  detto.onresult = ev => { let s = ""; for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) s += ev.results[i][0].transcript;
+    if (s.trim()) t.value = (t.value ? t.value.replace(/\s*$/, " ") : "") + s.trim(); };
+  detto.onerror = e => { if (e.error === "not-allowed") toast("Consenti al browser di usare il microfono per dettare."); };
+  detto.onend = () => { detto = null; btn.textContent = testo; btn.classList.remove("arm"); };
+  try { detto.start(); btn.textContent = "■ Ferma la dettatura"; btn.classList.add("arm"); } catch(e){ detto = null; }
+}
+let regi = null;
+async function registra(btn){
+  if (regi){ regi.stop(); return; }
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio:true }); } catch(e){ toast("Consenti al browser di usare il microfono per registrare."); return; }
+  const pezzi = [], testo = btn.textContent;
+  regi = new MediaRecorder(st);
+  regi.ondataavailable = e => { if (e.data.size) pezzi.push(e.data); };
+  regi.onstop = async () => {
+    st.getTracks().forEach(t => t.stop()); regi = null; btn.textContent = testo; btn.classList.remove("arm");
+    if (!pezzi.length) return;
+    const tipo = (pezzi[0].type || "audio/webm").split(";")[0];
+    await caricaDoc([new File(pezzi, `Vocale ${quando(Date.now()).replace(/\//g, "-")}.${tipo.includes("mp4") ? "m4a" : "webm"}`, { type:tipo })]);
+  };
+  regi.start(); btn.textContent = "■ Ferma la registrazione"; btn.classList.add("arm");
+}
+async function salvaMia(b){
+  const pers = Mia.k !== "ev", dati = Object.assign({}, Mia.base);
+  delete dati.id;
+  if (pers){
+    dati.tipo = "mio"; dati.data = $("#mi_data").value; dati.ora = $("#mi_ora").value || "";
+    dati.titolo = $("#mi_tit").value.trim().slice(0, 200); dati.luogo = $("#mi_luogo").value.trim().slice(0, 200);
+    if (!dati.data){ toast("Indica la data."); return; }
+    if (!dati.titolo){ toast("Il titolo è obbligatorio."); return; }
+  }
+  dati.fatto = $("#mi_fatto").checked; dati.appunti = $("#mi_app").value.trim().slice(0, 20000);
+  dati.allegati = Mia.allegati; dati.visibilita = $("#mi_vis").value; delete dati.condiviso;
+  if (detto) detto.stop();
+  b.disabled = true;
+  try {
+    await salvaPers(Mia.docId, dati);
+    const via = Mia.prima.filter(p => !Mia.allegati.some(a => a.path === p));
+    if (via.length) await SBX.cl.storage.from("documenti").remove(via);
+    toast(dati.visibilita === "privato" ? "Salvato: lo vedi solo tu." : `Salvato: visibile a ${VIS[dati.visibilita][1]}.`);
+    chiudiForm(); Mia = null; render();
+  } catch(e){ b.disabled = false; }
+}
+async function clickMia(az, b, id){
+  if (az === "miaper"){ S.miaPer = b.dataset.f; render(); }
+  else if (az === "mianuovo") apriMia("nuovo");
+  else if (az === "miaapri") apriMia(b.dataset.k, id);
+  else if (az === "miachiudi"){ if (detto) detto.stop(); if (regi) regi.stop(); chiudiForm(); Mia = null; }
+  else if (az === "miasalva" && Mia) await salvaMia(b);
+  else if (az === "miatogli" && Mia){ Mia.allegati.splice(+b.dataset.i, 1); disegnaMiaDocs(); }
+  else if (az === "detta") detta(b.dataset.t, b);
+  else if (az === "registra") await registra(b);
+  else if (az === "miaelimina" && Mia){
+    if (!conferma(b, "Elimino?")) return;
+    const path = "personale/" + Mia.docId, files = Mia.prima;
+    await scrivi(path, () => S.db.doc(path).delete()).then(async () => {
+      if (files.length) await SBX.cl.storage.from("documenti").remove(files);
+      toast("Appuntamento eliminato."); chiudiForm(); Mia = null; render();
+    }).catch(() => {});
+  }
+  else return false;
+  return true;
+}
+document.addEventListener("change", async ev => {
+  const x = ev.target.closest && ev.target.closest("[data-fatto]"); if (!x) return;
+  const [k, id] = x.dataset.fatto.split("|"), d = datiMia(k, id);
+  const dati = Object.assign({}, d.p, { fatto:x.checked }); delete dati.id;
+  await salvaPers(d.docId, dati).catch(() => { x.checked = !x.checked; });
+});
+document.addEventListener("change", async ev => {
+  const x = ev.target.closest && ev.target.closest("[data-mlegame]"); if (!x || !S.owner) return;
+  const l = Object.assign({}, S.legami || {}); if (x.value) l[x.dataset.mlegame] = x.value; else delete l[x.dataset.mlegame];
+  await scrivi("impostazioni/legami", () => S.db.doc("impostazioni/legami").set(l)).then(() => toast("Collegamento salvato.")).catch(() => {});
+});
 
 // ---------------------------------------------------------------- modulo impegno / proposta
 let Form = null;
@@ -1769,6 +1997,7 @@ function conferma(btn, testo){
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-az]"); if (!b) return;
   const az = b.dataset.az, id = b.dataset.id, c = b.dataset.c;
+  if (await clickMia(az, b, id)) return;
   if (az === "giorno"){ ev.preventDefault(); if (location.hash === "#proposte") location.hash = "#agenda"; vaiA(b.dataset.g); }
   else if (az === "nuovo" && S.admin) apriForm({ modo:"evento" });
   else if (az === "proponi") apriForm({ modo:"proposta" });
