@@ -171,8 +171,8 @@ textarea.righe{--rule:#dfe7ef;border:1px solid var(--line);border-radius:6px;pad
 <header class="top"><div class="wrap bar">
   <div class="brand"><span id="titoloApp">Agenda del Sindaco</span><span class="ruolo" id="ruolo"></span></div>
   <nav id="nav">
-    <a href="#agenda" data-v="agenda">Agenda</a>
     <a href="#mia" data-v="mia">La mia agenda</a>
+    <a href="#agenda" data-v="agenda">Agenda del Sindaco</a>
     <a href="#elenco" data-v="elenco">Elenco</a>
     <a href="#mese" data-v="mese">Mese</a>
     <a href="#proposte" data-v="proposte">Proposte <span class="badge hidden" id="nprop"></span></a>
@@ -487,7 +487,7 @@ function applicaConf(){
   avviaFesta();
 }
 
-function vista(){ const h = location.hash.replace("#",""); return ["agenda","mia","elenco","mese","proposte","promemoria","categorie","approvazioni","impostazioni","sale","giunta"].includes(h) ? h : "agenda"; }
+function vista(){ const h = location.hash.replace("#",""); return ["agenda","mia","elenco","mese","proposte","promemoria","categorie","approvazioni","impostazioni","sale","giunta"].includes(h) ? h : "mia"; }
 
 // ---------------------------------------------------------------- avvio
 (async function avvio(){
@@ -651,7 +651,7 @@ function disegna(m, v){
   else if (v === "sale" && S.staff) renderSale(m);
   else if (v === "giunta" && S.staff) renderGiunta(m);
   else if (v === "approvazioni" && S.staff) renderApprovazioni(m);
-  else renderAgenda(m);
+  else renderMia(m);
 }
 
 async function riempiNomi(){
