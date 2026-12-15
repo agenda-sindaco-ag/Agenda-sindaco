@@ -1495,7 +1495,7 @@ function apriMia(k, id){
     <label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:14px 0 0"><input type="checkbox" id="mi_fatto" ${p.fatto ? "checked" : ""} style="width:20px;height:20px"> <b>Fatto</b></label>
     <label for="mi_app">Appunti: cosa è successo, cosa resta da fare</label>
     <textarea id="mi_app" class="righe" style="min-height:192px">${esc(p.appunti || "")}</textarea>
-    <div class="row" style="margin-top:6px">${voce ? `<button class="btn sec pic" type="button" data-az="detta" data-t="mi_app">🎤 Detta gli appunti</button>` : `<span class="hint">Per dettare usa il microfono della tastiera del telefono.</span>`}</div>
+    <div class="row" style="margin-top:6px">${voce ? `<button class="btn sec pic" type="button" data-az="detta" data-t="mi_app">🎤 Detta gli appunti</button>` : ""}<span class="hint">Su iPhone funziona benissimo anche il tasto 🎤 della tastiera.</span></div>
     <fieldset><legend>Allegati e vocali</legend>
       <div id="mi_docs"></div>
       <div class="row" style="margin-top:8px"><input type="file" id="mi_file" multiple style="flex:1;width:auto">
@@ -1531,18 +1531,38 @@ async function caricaDoc(files){
   }
   if (info) info.textContent = "";
 }
+// Dettatura: il testo si ricostruisce ogni volta da tutti i risultati (niente parole doppie su iPhone),
+// si vede mentre si parla e, se il riconoscimento si interrompe da solo, riparte finché non si preme «Ferma».
 let detto = null;
 function detta(id, btn){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (detto){ detto.stop(); return; }
+  if (detto){ detto.fermato = true; detto.r.stop(); return; }
   const t = document.getElementById(id); if (!SR || !t) return;
   const testo = btn.textContent;
-  detto = new SR(); detto.lang = "it-IT"; detto.continuous = true; detto.interimResults = false;
-  detto.onresult = ev => { let s = ""; for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) s += ev.results[i][0].transcript;
-    if (s.trim()){ t.value = (t.value ? t.value.replace(/\s*$/, " ") : "") + s.trim(); t.dispatchEvent(new Event("input")); } };
-  detto.onerror = e => { if (e.error === "not-allowed") toast("Consenti al browser di usare il microfono per dettare."); };
-  detto.onend = () => { detto = null; btn.textContent = testo; btn.classList.remove("arm"); };
-  try { detto.start(); btn.textContent = "■ Ferma la dettatura"; btn.classList.add("arm"); } catch(e){ detto = null; }
+  const stato = detto = { fermato:false, base:t.value.replace(/\s*$/, ""), r:null };
+  const fine = () => { if (detto === stato) detto = null; btn.textContent = testo; btn.classList.remove("arm"); t.dispatchEvent(new Event("input")); t.dispatchEvent(new Event("blur")); };
+  const avvia = () => {
+    const r = stato.r = new SR(); r.lang = "it-IT"; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+    let parziale = "";
+    r.onresult = ev => {
+      let def = "", prov = "";
+      for (let i = 0; i < ev.results.length; i++) (ev.results[i].isFinal ? (def += ev.results[i][0].transcript) : (prov += ev.results[i][0].transcript));
+      parziale = (def + " " + prov).replace(/\s+/g, " ").trim();
+      if (parziale) t.value = (stato.base ? stato.base + " " : "") + parziale;
+    };
+    r.onerror = e => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed"){ stato.fermato = true; toast("Il browser non permette la dettatura qui: usa il tasto 🎤 della tastiera dell'iPhone, funziona ovunque."); }
+      else if (e.error === "network"){ stato.fermato = true; toast("Dettatura non disponibile senza connessione."); }
+    };
+    r.onend = () => {
+      if (parziale){ stato.base = (stato.base ? stato.base + " " : "") + parziale; t.value = stato.base; t.dispatchEvent(new Event("input")); }
+      if (!stato.fermato && detto === stato){ try { avvia(); return; } catch(e){} }
+      fine();
+    };
+    r.start();
+  };
+  try { avvia(); btn.textContent = "■ Ferma la dettatura"; btn.classList.add("arm"); t.focus(); }
+  catch(e){ detto = null; toast("Dettatura non disponibile: usa il tasto 🎤 della tastiera."); }
 }
 let regi = null;
 async function registra(btn){
@@ -1570,7 +1590,7 @@ async function salvaMia(b){
   }
   dati.fatto = $("#mi_fatto").checked; dati.appunti = $("#mi_app").value.trim().slice(0, 20000);
   dati.allegati = Mia.allegati; dati.visibilita = $("#mi_vis").value; delete dati.condiviso;
-  if (detto) detto.stop();
+  if (detto){ detto.fermato = true; detto.r.stop(); }
   b.disabled = true;
   try {
     await salvaPers(Mia.docId, dati);
@@ -1587,7 +1607,7 @@ async function clickMia(az, b, id){
   else if (az === "miamodo"){ S.miaModo = b.dataset.f; render(); }
   else if (az === "miavai"){ S.miaGiorno = b.dataset.g; S.miaModo = "giorno"; render(); window.scrollTo(0, 0); }
   else if (az === "miaapri") apriMia(b.dataset.k, id);
-  else if (az === "miachiudi"){ if (detto) detto.stop(); if (regi) regi.stop(); chiudiForm(); Mia = null; }
+  else if (az === "miachiudi"){ if (detto){ detto.fermato = true; detto.r.stop(); } if (regi) regi.stop(); chiudiForm(); Mia = null; }
   else if (az === "miasalva" && Mia) await salvaMia(b);
   else if (az === "miatogli" && Mia){ Mia.allegati.splice(+b.dataset.i, 1); disegnaMiaDocs(); }
   else if (az === "detta") detta(b.dataset.t, b);
