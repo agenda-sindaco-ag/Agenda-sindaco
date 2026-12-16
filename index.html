@@ -162,6 +162,15 @@ textarea.righe{--rule:#dfe7ef;border:1px solid var(--line);border-radius:6px;pad
 .dsett.tre{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 body.stampato .penna,body.stampato .dva,body.stampato textarea.righe,body.stampato .dnote textarea{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;color:inherit}
 body.stampato .dva{font-size:16px}
+.manotesto textarea{width:100%;min-height:70px;margin-top:10px;font-size:22px}.manotesto .alt{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.manoimg{position:relative;display:inline-block;max-width:100%;margin:4px 0}
+.manoimg img{display:block;max-width:100%;height:auto;max-height:260px}
+.manoimg .mini{position:absolute;top:0;right:0;background:var(--card)}
+:root[data-theme=dark] .manoimg img{filter:invert(.85) hue-rotate(180deg)}
+.mano{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.manocard{background:var(--card);width:100%;max-width:760px;border-radius:16px 16px 0 0;padding:14px}
+.mano canvas{display:block;width:100%;height:min(52vh,380px);margin-top:10px;border:1px solid #e6dcc6;border-radius:8px;touch-action:none;
+  background:#fffdf6 repeating-linear-gradient(transparent 0 43px,#dfe7ef 43px 44px)}
 .daspetto{margin:0 0 10px;font-size:14px}.daspetto summary{cursor:pointer;color:var(--mut);font-weight:600}
 .carta.f-quadretti{background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:22px 22px}
 .carta.f-quadretti .driga,.carta.f-quadretti .dsg,.carta.f-bianco .driga,.carta.f-bianco .dsg{border-bottom-color:transparent}
@@ -1387,7 +1396,9 @@ const tagVis = p => { const v = visDi(p); return `<span class="tchip" style="bac
 const firmati = new Map();
 function htmlDocs(list){
   if (!list || !list.length) return "";
-  return `<div class="thumbs">${list.map(a => /^audio\//.test(a.tipo || "")
+  return `<div class="thumbs">${list.map(a => a.mano
+    ? `<div class="manoimg"><img data-doc="${esc(a.path)}" alt="Scritto a mano"></div>`
+    : /^audio\//.test(a.tipo || "")
     ? `<div style="flex-basis:100%"><span class="hint">🎙 ${esc(a.nome)}</span><br><audio controls preload="none" data-doc="${esc(a.path)}" style="width:100%;max-width:360px"></audio></div>`
     : `<a class="pdf" data-doc="${esc(a.path)}" href="#" target="_blank" rel="noopener">📎 ${esc(a.nome)}</a>`).join("")}</div>`;
 }
@@ -1400,7 +1411,8 @@ async function firmaDocs(){
       if (!data) continue;
       u = { url:data.signedUrl, t:Date.now() + 50 * 60000 }; firmati.set(p, u);
     }
-    if (el.tagName === "AUDIO"){ if (el.getAttribute("src") !== u.url) el.src = u.url; } else el.href = u.url;
+    if (el.tagName === "IMG"){ if (el.getAttribute("src") !== u.url) el.src = u.url; }
+    else if (el.tagName === "AUDIO"){ if (el.getAttribute("src") !== u.url) el.src = u.url; } else el.href = u.url;
   }
 }
 function htmlCondivisi(e){
@@ -1460,7 +1472,8 @@ function renderMia(m){
       <div class="dnote"><div class="row"><b class="dlab">Note del giorno</b><span class="sp"></span>
         ${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="btn sec pic" type="button" data-az="detta" data-t="dnota">🎤 Detta</button>` : ""}</div>
         <textarea id="dnota" data-giorno="${g}" placeholder="Scrivi qui pensieri, cose da ricordare, com'è andata la giornata…">${esc(nota ? nota.appunti || "" : "")}</textarea>
-        <div class="hint">Si salvano da sole e restano private.</div></div>
+        ${nota && (nota.allegati || []).length ? `<div>${nota.allegati.map(a => `<div class="manoimg"><img data-doc="${esc(a.path)}" alt="Scritto a mano"><button class="mini x" data-az="manotogli" data-g="${g}" data-p="${esc(a.path)}" aria-label="Togli">✕</button></div>`).join("")}</div>` : ""}
+        <div class="row" style="margin-top:8px"><button class="btn sec pic" type="button" data-az="mano" data-dest="giorno" data-g="${g}">✍️ Scrivi a mano</button><span class="hint">Si salvano da sole e restano private.</span></div></div>
     </div>`;
   } else {
     const lun = pr.modo === "settimana" ? lunedi(g) : g, giorni = [...Array(passo)].map((_, i) => piuGiorni(lun, i)), fine = daIso(giorni[passo - 1]);
@@ -1528,7 +1541,7 @@ function apriMia(k, id){
     <label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:14px 0 0"><input type="checkbox" id="mi_fatto" ${p.fatto ? "checked" : ""} style="width:20px;height:20px"> <b>Fatto</b></label>
     <label for="mi_app">Appunti: cosa è successo, cosa resta da fare</label>
     <textarea id="mi_app" class="righe" style="min-height:192px">${esc(p.appunti || "")}</textarea>
-    <div class="row" style="margin-top:6px">${voce ? `<button class="btn sec pic" type="button" data-az="detta" data-t="mi_app">🎤 Detta gli appunti</button>` : ""}<span class="hint">Su iPhone funziona benissimo anche il tasto 🎤 della tastiera.</span></div>
+    <div class="row" style="margin-top:6px"><button class="btn sec pic" type="button" data-az="mano" data-dest="mia">✍️ Scrivi a mano</button>${voce ? `<button class="btn sec pic" type="button" data-az="detta" data-t="mi_app">🎤 Detta gli appunti</button>` : ""}<span class="hint">Su iPhone funziona benissimo anche il tasto 🎤 della tastiera.</span></div>
     <fieldset><legend>Allegati e vocali</legend>
       <div id="mi_docs"></div>
       <div class="row" style="margin-top:8px"><input type="file" id="mi_file" multiple style="flex:1;width:auto">
@@ -1547,22 +1560,127 @@ function apriMia(k, id){
 }
 function disegnaMiaDocs(){
   const box = $("#mi_docs"); if (!box || !Mia) return;
-  box.innerHTML = Mia.allegati.map((a, i) => `<div class="opz"><span>${/^audio\//.test(a.tipo || "") ? "🎙" : "📎"} ${esc(a.nome)}</span><button class="mini x" type="button" data-az="miatogli" data-i="${i}">✕ togli</button></div>`).join("") || `<p class="hint" style="margin:0">Nessun allegato.</p>`;
+  box.innerHTML = Mia.allegati.map((a, i) => `<div class="opz"><span>${a.mano ? `<span class="manoimg"><img data-doc="${esc(a.path)}" alt="Scritto a mano"></span>` : `${/^audio\//.test(a.tipo || "") ? "🎙" : "📎"} ${esc(a.nome)}`}</span><button class="mini x" type="button" data-az="miatogli" data-i="${i}">✕ togli</button></div>`).join("") || `<p class="hint" style="margin:0">Nessun allegato.</p>`;
 }
-async function caricaDoc(files){
+async function caricaFile(f){
+  const est = (f.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
+  const path = `${S.uid}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${est}`;
+  if (SBX.vista) SBX.provaBlob.set(path, URL.createObjectURL(f));
+  const { error } = SBX.vista ? {} : await SBX.cl.storage.from("documenti").upload(path, f, { contentType: f.type || "application/octet-stream" });
+  if (error){ console.error(error); toast(`Caricamento di ${f.name} non riuscito`); return null; }
+  return { path, nome:f.name.slice(0, 120), tipo:f.type || "" };
+}
+async function caricaDoc(files, extra){
   const info = $("#mi_up");
   for (const f of files){
     if (f.size > 25 * 1024 * 1024){ toast(`${f.name}: file troppo grande (max 25 MB)`); continue; }
     if (info) info.textContent = `Caricamento di ${f.name}…`;
-    const est = (f.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
-    const path = `${S.uid}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${est}`;
-    if (SBX.vista) SBX.provaBlob.set(path, URL.createObjectURL(f));
-    const { error } = SBX.vista ? {} : await SBX.cl.storage.from("documenti").upload(path, f, { contentType: f.type || "application/octet-stream" });
-    if (error){ console.error(error); toast(`Caricamento di ${f.name} non riuscito`); continue; }
-    if (Mia) Mia.allegati.push({ path, nome:f.name.slice(0, 120), tipo:f.type || "" });
+    const a = await caricaFile(f); if (!a) continue;
+    if (Mia) Mia.allegati.push(Object.assign(a, extra || {}));
     disegnaMiaDocs();
   }
   if (info) info.textContent = "";
+}
+// ---- scrittura a mano col dito: resta la propria grafia, salvata come immagine privata
+function apriMano(dest, giorno){
+  const ov = document.createElement("div"); ov.className = "mano";
+  ov.innerHTML = `<div class="manocard"><div class="row"><b style="font:italic 600 18px Georgia,serif">Scrivi a mano</b><span class="sp"></span>
+    <button class="btn sec pic" data-m="undo">↶ Indietro</button><button class="btn sec pic" data-m="clear">Cancella</button></div>
+    <canvas aria-label="Foglio per scrivere a mano"></canvas>
+    <div class="manotesto" hidden><textarea class="penna" aria-label="Testo riconosciuto"></textarea><div class="alt"></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-m="ok">Metti nell'agenda</button><button class="btn sec pic" data-m="testo">Trasforma e continua</button><button class="btn sec pic" data-m="img">Tieni la mia grafia</button><button class="btn sec" data-m="no">Chiudi</button>
+    <span class="hint">Scrivi una riga alla volta: diventa testo in corsivo. Per riconoscerla si inviano a Google solo i tratti disegnati.</span></div></div>`;
+  document.body.append(ov);
+  const cv = ov.querySelector("canvas"), g = cv.getContext("2d"), tratti = [];
+  const dpr = Math.min(devicePixelRatio || 1, 3);
+  const dim = () => { const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); disegna(); };
+  const inchiostro = getComputedStyle(document.documentElement).getPropertyValue("--ink") || "#1f3f7a";
+  function disegna(){
+    g.clearRect(0, 0, cv.width, cv.height); g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#1f3f7a";
+    for (const t of tratti){
+      g.beginPath();
+      for (let i = 0; i < t.length; i++){
+        const p = t[i]; g.lineWidth = 1.6 + 2.2 * (p.f || .5);
+        if (i === 0){ g.moveTo(p.x, p.y); g.lineTo(p.x + .01, p.y); }
+        else { const q = t[i - 1]; g.quadraticCurveTo(q.x, q.y, (q.x + p.x) / 2, (q.y + p.y) / 2); }
+      }
+      g.stroke();
+    }
+  }
+  let cur = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top, t:Math.round(performance.now()), f:e.pressure && e.pointerType !== "mouse" ? e.pressure : .5 }; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); cur = [pt(e)]; tratti.push(cur); disegna(); e.preventDefault(); };
+  cv.onpointermove = e => { if (!cur) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(x => cur.push(pt(x))); disegna(); e.preventDefault(); };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+  const box = ov.querySelector(".manotesto"), out = box.querySelector("textarea"), alt = box.querySelector(".alt");
+  // Riconoscimento della grafia (scelto dall'utente): a Google vanno solo le coordinate dei tratti, nient'altro.
+  async function riconosci(){
+    if (!tratti.length) return true;
+    const ink = tratti.map(t => [t.map(p => Math.round(p.x)), t.map(p => Math.round(p.y)), t.map(p => p.t - tratti[0][0].t)]);
+    let cand;
+    try {
+      const r = await fetch("https://inputtools.google.com/request?itc=it-t-i0-handwrit&app=agenda", { method:"POST", headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({ options:"enable_pre_space", requests:[{ writing_guide:{ writing_area_width:cv.clientWidth, writing_area_height:cv.clientHeight }, ink, language:"it" }] }) });
+      const j = await r.json();
+      cand = j[0] === "SUCCESS" && j[1] && j[1][0] && j[1][0][1];
+    } catch(e){}
+    if (!cand || !cand.length){ toast("Non riesco a trasformarla in testo adesso: puoi tenerla con la tua grafia."); return false; }
+    const prima = out.value.replace(/\s*$/, "");
+    const metti = c => { out.value = (prima ? prima + " " : "") + c; };
+    metti(cand[0]); box.hidden = false;
+    alt.innerHTML = cand.length > 1 ? "<span class='hint'>Oppure:</span> " + cand.slice(1, 5).map(c => `<button class="btn sec pic" type="button" data-c="${esc(c)}">${esc(c)}</button>`).join(" ") : "";
+    alt.onclick = e => { const c = e.target.closest("[data-c]"); if (c) metti(c.dataset.c); };
+    tratti.length = 0; disegna();
+    return true;
+  }
+  async function mettiTesto(testo){
+    const id = dest === "mia" ? "mi_app" : "dnota", t = document.getElementById(id);
+    if (t){
+      t.value = (t.value.replace(/\s*$/, "") ? t.value.replace(/\s*$/, "") + "\n" : "") + testo;
+      t.dispatchEvent(new Event("input")); t.dispatchEvent(new Event("blur"));
+    } else if (dest !== "mia"){
+      const pid = S.uid + "__g__" + giorno, v = mieiPers().find(p => p.id === pid) || {};
+      await salvaPers(pid, { tipo:"giorno", data:giorno, appunti:((v.appunti || "").trim() ? v.appunti.trim() + "\n" : "") + testo, allegati:v.allegati || [], visibilita:v.visibilita || "privato" }).catch(() => {});
+      render();
+    }
+  }
+  ov.onclick = async ev => {
+    const b = ev.target.closest("[data-m]"); if (!b) return;
+    if (b.dataset.m === "undo"){ tratti.pop(); disegna(); }
+    else if (b.dataset.m === "clear"){ tratti.length = 0; disegna(); }
+    else if (b.dataset.m === "no") ov.remove();
+    else if (b.dataset.m === "testo"){ b.disabled = true; await riconosci(); b.disabled = false; }
+    else if (b.dataset.m === "ok"){
+      b.disabled = true;
+      if (!(await riconosci())){ b.disabled = false; return; }
+      const testo = out.value.trim();
+      if (testo) await mettiTesto(testo);
+      ov.remove();
+    }
+    else if (b.dataset.m === "img"){
+      if (out.value.trim()) await mettiTesto(out.value.trim());
+      if (!tratti.length){ ov.remove(); return; }
+      // ritaglia lo spazio vuoto intorno alla scrittura
+      const xs = tratti.flat().map(p => p.x), ys = tratti.flat().map(p => p.y), m = 10;
+      const x0 = Math.max(0, Math.min(...xs) - m), y0 = Math.max(0, Math.min(...ys) - m);
+      const x1 = Math.min(cv.clientWidth, Math.max(...xs) + m), y1 = Math.min(cv.clientHeight, Math.max(...ys) + m);
+      const out = document.createElement("canvas"); out.width = (x1 - x0) * dpr; out.height = (y1 - y0) * dpr;
+      out.getContext("2d").drawImage(cv, x0 * dpr, y0 * dpr, out.width, out.height, 0, 0, out.width, out.height);
+      b.disabled = true;
+      const blobPng = await new Promise(r => out.toBlob(r, "image/png"));
+      const f = new File([blobPng], `Scritto a mano ${quando(Date.now()).replace(/\//g, "-")}.png`, { type:"image/png" });
+      if (dest === "mia"){ await caricaDoc([f], { mano:true }); ov.remove(); }
+      else {
+        const a = await caricaFile(f); if (!a){ b.disabled = false; return; }
+        a.mano = true;
+        const id = S.uid + "__g__" + giorno, v = mieiPers().find(p => p.id === id) || {};
+        const t = $("#dnota");
+        await salvaPers(id, { tipo:"giorno", data:giorno, appunti:t ? t.value.trim() : (v.appunti || ""), allegati:(v.allegati || []).concat(a), visibilita:"privato" }).catch(() => {});
+        ov.remove(); render();
+      }
+    }
+  };
+  requestAnimationFrame(dim); addEventListener("resize", dim, { once:true });
 }
 // Dettatura: il testo si ricostruisce ogni volta da tutti i risultati (niente parole doppie su iPhone),
 // si vede mentre si parla e, se il riconoscimento si interrompe da solo, riparte finché non si preme «Ferma».
@@ -1648,6 +1766,14 @@ async function clickMia(az, b, id){
   else if (az === "miasalva" && Mia) await salvaMia(b);
   else if (az === "miatogli" && Mia){ Mia.allegati.splice(+b.dataset.i, 1); disegnaMiaDocs(); }
   else if (az === "detta") detta(b.dataset.t, b);
+  else if (az === "mano") apriMano(b.dataset.dest, b.dataset.g);
+  else if (az === "manotogli"){
+    if (!conferma(b, "Togli?")) return;
+    const id = S.uid + "__g__" + b.dataset.g, v = mieiPers().find(p => p.id === id); if (!v) return;
+    const dati = Object.assign({}, v, { allegati:(v.allegati || []).filter(a => a.path !== b.dataset.p) }); delete dati.id;
+    await salvaPers(id, dati).catch(() => {});
+    if (!SBX.vista) SBX.cl.storage.from("documenti").remove([b.dataset.p]).catch(() => {});
+  }
   else if (az === "registra") await registra(b);
   else if (az === "miaelimina" && Mia){
     if (!conferma(b, "Elimino?")) return;
