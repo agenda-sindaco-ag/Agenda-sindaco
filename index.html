@@ -1459,7 +1459,7 @@ function renderMia(m){
         ${p.appunti ? `<span class="dva">${esc(p.appunti)}</span>` : ""}
         <span class="dvm">${x.k === "mio" ? VIS[visDi(p)][0] : "Agenda" + (x.p && visDi(p) !== "privato" ? " · " + VIS[visDi(p)][0] : "")}${(p.allegati || []).length ? ` · 📎 ${p.allegati.length}` : ""}</span>
       </button></div>`; };
-  const nav = `<div class="dnav">
+  const nav = `<div class="row" style="margin:0 0 10px"><button class="btn" type="button" data-az="mano" data-dest="giorno" data-g="${g}" style="font-size:18px;padding:10px 18px">✍️ Scrivi appunti</button><span class="hint">sulle note di ${g === oggi ? "oggi" : esc(dataLunga(g))}</span></div><div class="dnav">
     <button class="btn sec pic" data-az="miagiorno" data-g="${piuGiorni(g, -passo)}" aria-label="Precedente">◀</button>
     <div class="tabs" style="margin:0">${[["giorno","Giorno"],["tre","3 giorni"],["settimana","Settimana"]].map(([k, n]) => `<button data-az="miapref" data-k="modo" data-v="${k}" class="${pr.modo === k ? "sel" : ""}">${n}</button>`).join("")}</div>
     <button class="btn sec pic" data-az="miagiorno" data-g="${piuGiorni(g, passo)}" aria-label="Successivo">▶</button>
@@ -1483,7 +1483,7 @@ function renderMia(m){
         ${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="btn sec pic" type="button" data-az="detta" data-t="dnota">🎤 Detta</button>` : ""}</div>
         <textarea id="dnota" data-giorno="${g}" placeholder="Scrivi qui pensieri, cose da ricordare, com'è andata la giornata…">${esc(nota ? nota.appunti || "" : "")}</textarea>
         ${nota && (nota.allegati || []).length ? `<div>${nota.allegati.map(a => `<div class="manoimg"><img data-doc="${esc(a.path)}" alt="Scritto a mano"><button class="mini x" data-az="manotogli" data-g="${g}" data-p="${esc(a.path)}" aria-label="Togli">✕</button></div>`).join("")}</div>` : ""}
-        <div class="row" style="margin-top:8px"><button class="btn sec pic" type="button" data-az="mano" data-dest="giorno" data-g="${g}">✍️ Scrivi a mano</button><span class="hint">Si salvano da sole e restano private.</span></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn sec pic" type="button" data-az="mano" data-dest="giorno" data-g="${g}">✍️ Scrivi appunti</button><span class="hint">Si salvano da sole e restano private.</span></div></div>
     </div>`;
   } else {
     const lun = pr.modo === "settimana" ? lunedi(g) : g, giorni = [...Array(passo)].map((_, i) => piuGiorni(lun, i)), fine = daIso(giorni[passo - 1]);
@@ -1551,7 +1551,7 @@ function apriMia(k, id){
     <label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:14px 0 0"><input type="checkbox" id="mi_fatto" ${p.fatto ? "checked" : ""} style="width:20px;height:20px"> <b>Fatto</b></label>
     <label for="mi_app">Appunti: cosa è successo, cosa resta da fare</label>
     <textarea id="mi_app" class="righe" style="min-height:192px">${esc(p.appunti || "")}</textarea>
-    <div class="row" style="margin-top:6px"><button class="btn sec pic" type="button" data-az="mano" data-dest="mia">✍️ Scrivi a mano</button>${voce ? `<button class="btn sec pic" type="button" data-az="detta" data-t="mi_app">🎤 Detta gli appunti</button>` : ""}<span class="hint">Su iPhone funziona benissimo anche il tasto 🎤 della tastiera.</span></div>
+    <div class="row" style="margin-top:6px"><button class="btn sec pic" type="button" data-az="mano" data-dest="mia">✍️ Scrivi appunti</button>${voce ? `<button class="btn sec pic" type="button" data-az="detta" data-t="mi_app">🎤 Detta gli appunti</button>` : ""}<span class="hint">Su iPhone funziona benissimo anche il tasto 🎤 della tastiera.</span></div>
     <fieldset><legend>Allegati e vocali</legend>
       <div id="mi_docs"></div>
       <div class="row" style="margin-top:8px"><input type="file" id="mi_file" multiple style="flex:1;width:auto">
@@ -1594,7 +1594,7 @@ async function caricaDoc(files, extra){
 // ---- scrittura a mano col dito: resta la propria grafia, salvata come immagine privata
 function apriMano(dest, giorno){
   const ov = document.createElement("div"); ov.className = "mano";
-  ov.innerHTML = `<div class="manocard"><div class="row"><b style="font:italic 600 18px Georgia,serif">Scrivi a mano</b><span class="sp"></span>
+  ov.innerHTML = `<div class="manocard"><div class="row"><b style="font:italic 600 18px Georgia,serif">Scrivi appunti</b><span class="sp"></span>
     <button class="btn sec pic" data-m="undo">↶ Indietro</button><button class="btn sec pic" data-m="clear">Cancella</button></div>
     <canvas aria-label="Foglio per scrivere a mano"></canvas>
     <div class="manotesto" hidden><textarea class="penna" aria-label="Testo riconosciuto"></textarea><div class="alt"></div></div>
