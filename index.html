@@ -172,6 +172,7 @@ textarea.righe{--rule:#dfe7ef;border:1px solid var(--line);border-radius:6px;pad
 body.stampato .penna,body.stampato .dva,body.stampato textarea.righe,body.stampato .dnote textarea{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;color:inherit}
 body.stampato .dva{font-size:16px}
 .manotesto textarea{width:100%;min-height:70px;margin-top:10px;font-size:22px}.manotesto .alt{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) - 40px);transform:translate(-50%,0);z-index:60;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;opacity:0;transition:opacity .15s}.ptr.on{opacity:1}
 .manoimg{position:relative;display:inline-block;max-width:100%;margin:4px 0}
 .manoimg img{display:block;max-width:100%;height:auto;max-height:260px}
 .manoimg .mini{position:absolute;top:0;right:0;background:var(--card)}
@@ -2701,6 +2702,25 @@ document.addEventListener("click", async ev => {
   }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && Form) chiudiForm(); });
+
+// Trascina in giù dall'inizio della pagina per aggiornare (anche nell'app sulla schermata Home, dove Safari non lo fa)
+(() => {
+  const ind = document.createElement("div"); ind.className = "ptr"; ind.textContent = "↓ Trascina per aggiornare"; document.body.append(ind);
+  let y0 = null, d = 0;
+  const libero = t => !t.closest(".mano, #modal:not(.hidden), textarea, input, select, canvas") && !(typeof SBX !== "undefined" && SBX.vista);
+  addEventListener("touchstart", e => { y0 = (scrollY <= 0 && e.touches.length === 1 && libero(e.target)) ? e.touches[0].clientY : null; d = 0; }, { passive:true });
+  addEventListener("touchmove", e => {
+    if (y0 === null) return;
+    d = e.touches[0].clientY - y0;
+    if (d <= 0 || scrollY > 0){ ind.style.transform = ""; ind.classList.remove("on"); return; }
+    ind.classList.add("on"); ind.style.transform = `translate(-50%, ${Math.min(d / 2, 70)}px)`;
+    ind.textContent = d > 120 ? "↻ Lascia per aggiornare" : "↓ Trascina per aggiornare";
+  }, { passive:true });
+  addEventListener("touchend", () => {
+    if (y0 !== null && d > 120 && scrollY <= 0){ ind.textContent = "Aggiornamento…"; location.reload(); return; }
+    y0 = null; ind.style.transform = ""; ind.classList.remove("on");
+  });
+})();
 </script>
 </body>
 </html>
