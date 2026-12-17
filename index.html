@@ -1212,6 +1212,7 @@ function renderPromemoria(m){
   const locs = ev.flatMap(e => (e.locandine || []).map(l => ({ e, l })));
   m.innerHTML = `
   <h1>Promemoria WhatsApp</h1>
+  ${S.admin ? `<div class="card row" style="margin-top:12px"><b>Hai un promemoria della segreteria?</b><span class="sp"></span><button class="btn" data-az="importaprom">📥 Incolla un promemoria</button></div>` : ""}
   <div class="card row" style="margin-top:12px">
     <input type="date" id="scegli" value="${S.giorno}" style="width:auto">
     <label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="agg" ${S.aggiornamento ? "checked" : ""}> Segna come AGGIORNAMENTO</label>
@@ -2062,6 +2063,110 @@ function leggiProposta(testo){
   out.titolo = resto[0] || ""; out.sottotitolo = resto[1] || ""; out.luogo = resto[2] || ""; out.note = resto.slice(3).join("\n");
   return out;
 }
+// ---------------------------------------------------------------- import del promemoria WhatsApp della segreteria
+function leggiPromemoria(testo){
+  const pulisci = r => r.replace(/[*_~]/g, "").replace(/\s+/g, " ").trim();
+  const righe = testo.replace(/\r/g, "").split("\n");
+  let data = "";
+  for (const r of righe.slice(0, 6)){
+    const m = pulisci(r).toLowerCase().match(new RegExp(`(\\d{1,2})\\s+(${MESI_RE})\\s+(\\d{4})`));
+    if (m){ data = iso(new Date(+m[3], MESI.indexOf(m[2]), +m[1])); break; }
+  }
+  const aggiornamento = /aggiornamento/i.test(righe.slice(0, 6).join(" "));
+  const blocchi = []; let cur = null;
+  for (const r of righe){
+    const c = pulisci(r), o = c.match(/^ore\s*(\d{1,2})[.:,](\d{2})\b\s*(.*)$/i);
+    const tg = /^tutto il giorno\b/i.test(c);
+    if (o || tg){ cur = { ora: o ? String(o[1]).padStart(2, "0") + ":" + o[2] : "", righe: [] }; blocchi.push(cur); if (o && o[3]) cur.righe.push({ t:o[3], c:false }); continue; }
+    if (cur && c) cur.righe.push({ t:c, c:/^\s*_.*_\s*$/.test(r.trim()) });
+  }
+  const parts = elencoPart();
+  const trovaPart = tag => {
+    const t = tag.toLowerCase();
+    if (/^sindaco$/.test(t)) return parts.find(o => /^sindaco\b/i.test(o.nome));
+    if (/^vice\s*sindac/.test(t)) return parts.find(o => /vice\s*sindac/i.test(o.nome)) || parts.find(o => /micc?ich/i.test(o.nome));
+    const cog = t.replace(/^(ass(\.|essore|essora)?|cons(\.|igliere)?|dott?\.?|on\.?)\s*/g, "").trim();
+    return cog ? parts.find(o => o.nome.toLowerCase().includes(cog)) : null;
+  };
+  const eTag = t => /^(sindaco|vice\s*sindac\w*|ass(\.|essore|essora)\s*[\wàèéìòù' .]+|giunta|staff|segreteria)$/i.test(t) && t === t.toUpperCase();
+  const eventi = blocchi.filter(b => b.righe.length).map(b => {
+    const e = { data, ora:b.ora, titolo:"", sottotitolo:"", luogo:"", note:"", opzioni:[], locandine:[], fonte:"Promemoria segreteria", tag:[] };
+    const resto = [];
+    for (const x of b.righe){
+      if (!e.titolo){ e.titolo = x.t; continue; }
+      if (/^presso\b/i.test(x.t) && !e.luogo){ e.luogo = x.t.replace(/^presso\s*/i, ""); continue; }
+      if (eTag(x.t)){ e.tag.push(x.t); continue; }
+      if (x.c && !e.sottotitolo){ e.sottotitolo = x.t; continue; }
+      resto.push(x.t);
+    }
+    const nonTrovati = [];
+    for (const t of e.tag){ const o = trovaPart(t); if (o){ if (!e.opzioni.includes(o.id)) e.opzioni.push(o.id); } else nonTrovati.push(t); }
+    if (nonTrovati.length) resto.push("Partecipa: " + nonTrovati.join(", "));
+    e.note = resto.join("\n");
+    return e;
+  });
+  return { data, aggiornamento, eventi };
+}
+function apriImportaPromemoria(){
+  const md = $("#modal");
+  md.innerHTML = `<div class="card">
+    <h2>Incolla un promemoria</h2>
+    <p class="hint" style="margin-top:0">Copia da WhatsApp il «PROMEMORIA AGENDA» della segreteria e incollalo qui. Se è un aggiornamento, sostituisce gli impegni dello stesso giorno arrivati da un promemoria precedente; quelli inseriti a mano restano.</p>
+    <textarea id="ip_testo" style="min-height:180px" placeholder="*PROMEMORIA AGENDA _VENERDÌ 18 DICEMBRE 2026_*&#10;&#10;Ore *10.00*&#10;*TITOLO*&#10;presso …&#10;*SINDACO*"></textarea>
+    <div id="ip_anteprima"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="ip_leggi">Leggi</button>
+      <button class="btn hidden" id="ip_ok">Inserisci in agenda</button>
+      <button class="btn sec" id="ip_no">Chiudi</button>
+    </div>
+  </div>`;
+  md.classList.remove("hidden");
+  let letto = null;
+  $("#ip_no").onclick = chiudiForm;
+  $("#ip_testo").oninput = () => { letto = null; $("#ip_ok").classList.add("hidden"); $("#ip_anteprima").innerHTML = ""; };
+  $("#ip_leggi").onclick = () => {
+    letto = leggiPromemoria($("#ip_testo").value);
+    const box = $("#ip_anteprima");
+    if (!letto.data){ box.innerHTML = `<p class="hint" style="color:var(--rosso,#a33)">Non trovo la data (es. «VENERDÌ 18 DICEMBRE 2026») nelle prime righe.</p>`; return; }
+    if (!letto.eventi.length){ box.innerHTML = `<p class="hint" style="color:var(--rosso,#a33)">Non trovo impegni: ogni impegno deve iniziare con «Ore 10.00».</p>`; return; }
+    const nomeOpz = id => (elencoPart().find(o => o.id === id) || {}).nome || "";
+    const vecchi = eventiDel(letto.data).filter(e => e.fonte === "Promemoria segreteria");
+    box.innerHTML = `<h3 style="margin:14px 0 6px;text-transform:capitalize">${esc(dataLunga(letto.data))}${letto.aggiornamento ? " · aggiornamento" : ""}</h3>
+      ${letto.data < iso(new Date()) ? `<p class="hint" style="color:var(--rosso,#a33)">Attenzione: è una data passata.</p>` : ""}
+      ${vecchi.length ? `<p class="hint">Sostituisce ${vecchi.length} impegn${vecchi.length === 1 ? "o" : "i"} di un promemoria precedente.</p>` : ""}
+      ${letto.eventi.map((e, i) => `<label class="opz" style="display:flex;gap:8px;align-items:flex-start;font-weight:400">
+        <input type="checkbox" data-ip="${i}" checked style="margin-top:4px">
+        <span><b>${esc(e.ora ? oraPunto(e.ora) : "Tutto il giorno")}</b> ${esc(e.titolo)}
+        ${e.sottotitolo ? `<br><i>${esc(e.sottotitolo)}</i>` : ""}${e.luogo ? `<br><span class="hint">${esc(e.luogo)}</span>` : ""}
+        ${e.opzioni.length ? `<br><span class="chip">${e.opzioni.map(nomeOpz).map(esc).join("</span> <span class='chip'>")}</span>` : ""}
+        ${e.note ? `<br><span class="hint">${esc(e.note)}</span>` : ""}</span></label>`).join("")}`;
+    $("#ip_ok").classList.remove("hidden");
+  };
+  $("#ip_ok").onclick = async () => {
+    if (!letto) return;
+    const scelti = letto.eventi.filter((e, i) => { const c = document.querySelector(`[data-ip="${i}"]`); return c && c.checked; });
+    if (!scelti.length){ toast("Nessun impegno selezionato."); return; }
+    $("#ip_ok").disabled = true;
+    const esistenti = eventiDel(letto.data);
+    const vecchi = esistenti.filter(e => e.fonte === "Promemoria segreteria");
+    const amano = esistenti.filter(e => e.fonte !== "Promemoria segreteria");
+    const chiave = e => (e.ora || "") + "|" + String(e.titolo || "").toLowerCase().replace(/\s+/g, " ").trim();
+    const giaAmano = new Set(amano.map(chiave));
+    let fatti = 0, saltati = 0;
+    try {
+      for (const v of vecchi) await scrivi("eventi/" + v.id, () => S.db.doc("eventi/" + v.id).delete());
+      for (const e of scelti){
+        if (giaAmano.has(chiave(e))){ saltati++; continue; }
+        const id = nuovoId("ev"), dati = Object.assign({}, e, { stato:"confermato", creato:Date.now(), aggiornato:Date.now(), creatoDa:S.uid });
+        delete dati.tag;
+        await scrivi("eventi/" + id, () => S.db.doc("eventi/" + id).set(dati)); fatti++;
+      }
+    } catch(err){ $("#ip_ok").disabled = false; return; }
+    chiudiForm();
+    toast(`Inseriti ${fatti} impegni${saltati ? `, ${saltati} già presenti` : ""}${vecchi.length ? `, sostituiti ${vecchi.length} del promemoria precedente` : ""}.`);
+    S.giorno = letto.data; location.hash = "#agenda"; vaiA(letto.data);
+  };
+}
 function apriApprovaCommento(){
   const md = $("#modal");
   md.innerHTML = `<div class="card">
@@ -2554,6 +2659,7 @@ document.addEventListener("click", async ev => {
     if (!conferma(b, "Confermi?")) return;
     await aggiornaProposta(S.uid, id, () => null).then(() => toast("Proposta ritirata.")).catch(()=>{});
   }
+  else if (az === "importaprom") apriImportaPromemoria();
   else if (az === "copia"){
     const t = $("#testo").textContent;
     try { await navigator.clipboard.writeText(t); toast("Testo copiato: incollalo in WhatsApp."); }
