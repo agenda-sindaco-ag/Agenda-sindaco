@@ -2,7 +2,15 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="icon" type="image/png" href="icona-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#7a1f2b">
 <title>Agenda del Sindaco</title>
 <style>
 :root{--acc:#7a1f2b;--acc2:#9c2b3a;--oro:#b8892d;--bg:#f5f3ef;--card:#fff;--tx:#1f1d1b;--mut:#6d6862;--line:#e3ded6;--ok:#2f6b3a;--err:#a32020}
@@ -12,7 +20,8 @@ body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 a{color:var(--acc)}
 @media (prefers-color-scheme:dark){a{color:#e8a0a9}}
 .wrap{max-width:960px;margin:0 auto;padding:0 16px}
-.top{background:var(--acc);color:#fff;border-bottom:3px solid var(--oro)}
+.top{background:var(--acc);color:#fff;border-bottom:3px solid var(--oro);padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:54px}
 .brand{font-weight:700;font-size:17px}
 .ruolo{font-size:12px;background:rgba(255,255,255,.16);border-radius:10px;padding:1px 8px;margin-left:8px;font-weight:600}
